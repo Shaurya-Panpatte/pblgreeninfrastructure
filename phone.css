@@ -1,0 +1,240 @@
+.gh-phone-anchor {
+  --gh-phone-ink: #243f36;
+  --gh-phone-deep: #142b25;
+  --gh-phone-paper: #f3e9cc;
+  --gh-phone-paper-light: #fff6dd;
+  --gh-phone-ochre: #f2bc73;
+  --gh-phone-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --gh-phone-title: 'Pixelify Sans', 'Trebuchet MS', sans-serif;
+  --gh-phone-font: 'IBM Plex Mono', 'Courier New', monospace;
+  position: absolute;
+  z-index: 9;
+  left: clamp(12px, 2.4vw, 36px);
+  bottom: 0;
+  width: min(328px, calc(100% - 24px));
+  height: min(562px, calc(100% - 10px));
+  overflow: hidden;
+  pointer-events: none;
+}
+.gh-phone-anchor *, .gh-phone-anchor *::before, .gh-phone-anchor *::after { box-sizing: border-box; }
+.gh-phone-anchor [hidden] { display: none !important; }
+.gh-phone-anchor button { font-family: inherit; cursor: pointer; }
+.gh-phone-anchor button:disabled { cursor: default; }
+.gh-phone-anchor button:focus-visible { outline: 2px solid #efab56; outline-offset: 2px; z-index: 1; }
+.gh-phone {
+  position: absolute;
+  inset: auto 9px 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 53px minmax(0, 1fr);
+  padding: 0 8px 6px;
+  color: #f4e8bd;
+  font-family: var(--gh-phone-font);
+  border: 2px solid #19332b;
+  border-bottom-width: 4px;
+  border-radius: 19px 19px 15px 15px;
+  background: linear-gradient(90deg, #26463a 0 3px, #709276 3px 6px, #466a55 6px calc(100% - 6px), #314f40 calc(100% - 6px) calc(100% - 3px), #26463a calc(100% - 3px));
+  box-shadow: inset 0 2px 0 #a1b087, inset 0 5px 0 #60856c, 0 0 0 2px #101f19, 6px 5px 0 1px #11221d75;
+  transform: translateY(calc(100% - 55px));
+  transition: transform .29s cubic-bezier(.22, .83, .3, 1);
+  pointer-events: auto;
+}
+.gh-phone.gh-phone-open { transform: translateY(0); }
+.gh-phone::before, .gh-phone::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -6px;
+  width: 4px;
+  background: #a8b58a;
+  border: 1px solid #1b342b;
+  box-shadow: inset -1px -1px #597c62;
+}
+.gh-phone::before { top: 70px; height: 29px; }
+.gh-phone::after { top: 108px; height: 15px; }
+.gh-phone-peek {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 9px 9px;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: transparent;
+  color: #f7ecc5;
+  text-align: left;
+}
+.gh-phone-peek:hover .gh-phone-peek-hint { color: #fff1c1; }
+.gh-phone-hardware-top { position: absolute; top: 8px; left: 50%; display: flex; gap: 6px; align-items: center; transform: translateX(-50%); }
+.gh-phone-hardware-top b { width: 45px; height: 5px; background: repeating-linear-gradient(90deg, #152e27 0 2px, #2d4b3e 2px 3px); box-shadow: 0 1px #789982, 0 -1px #213b32; border-radius: 2px; }
+.gh-phone-hardware-top i { width: 4px; height: 4px; background: #203a31; box-shadow: 1px 1px #74927a; }
+.gh-phone-hardware-top i:last-child { background: #98c88b; }
+.gh-phone-brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.gh-phone-brand strong { font-family: var(--gh-phone-title); font-size: 17px; letter-spacing: .03em; line-height: .95; text-shadow: 1px 1px #233d32; }
+.gh-phone-brand strong span { color: #d1df90; }
+.gh-phone-brand small { color: #d8dbb5; font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+.gh-phone-peek-hint { display: flex; gap: 9px; align-items: center; color: #f1dfae; }
+.gh-phone-peek-hint kbd { display: grid; place-items: center; width: 20px; height: 19px; font: 700 11px var(--gh-phone-mono); border: 1px solid #78917b; border-bottom: 2px solid #2b4b3d; background: #365747; }
+.gh-phone-peek-hint > i { width: 7px; height: 7px; border: solid currentColor; border-width: 2px 0 0 2px; transform: translateY(2px) rotate(45deg); }
+.gh-phone-open .gh-phone-peek-hint > i { transform: translateY(-2px) rotate(225deg); }
+.gh-phone-peek-dot, .gh-phone-unread-dot { display: inline-block; width: 7px; height: 7px; background: #d7754f; box-shadow: 0 0 0 1px #6c4c38; }
+.gh-phone-body { display: grid; min-height: 0; grid-template-rows: minmax(0, 1fr) 39px; gap: 3px; }
+.gh-phone-glass { display: grid; min-height: 0; grid-template-rows: 25px minmax(0, 1fr); overflow: hidden; border: 3px solid #182f28; border-radius: 7px; background: #28483c; box-shadow: 0 1px #8ba487, 0 0 0 1px #294538; }
+.gh-phone-status { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; background: #213d33; color: #f0e8bc; font: 700 11px var(--gh-phone-mono); box-shadow: inset 0 -1px #516a56; }
+.gh-phone-status-left, .gh-phone-status-icons, .gh-phone-status-signal { display: flex; align-items: center; gap: 7px; }
+.gh-phone-status-name { color: #a8c095; font-size: 9px; }
+.gh-phone-status-signal { gap: 1px; align-items: flex-end; }
+.gh-phone-status-signal i { width: 2px; height: 3px; background: #c4d99b; }
+.gh-phone-status-signal i:nth-child(2) { height: 5px; }
+.gh-phone-status-signal i:nth-child(3) { height: 7px; }
+.gh-phone-status-signal i:nth-child(4) { height: 9px; }
+.gh-phone-status-battery { position: relative; width: 14px; height: 8px; border: 1px solid #c4d99b; }
+.gh-phone-status-battery::before { content: ''; position: absolute; inset: 1px 3px 1px 1px; background: #c4d99b; }
+.gh-phone-status-battery::after { content: ''; position: absolute; top: 1px; right: -3px; width: 1px; height: 4px; background: #c4d99b; }
+.gh-phone-screen { min-height: 0; overflow: hidden; color: var(--gh-phone-ink); background: var(--gh-phone-paper); }
+.gh-phone-controls { display: grid; grid-template-columns: 1fr 1.24fr 1fr; gap: 7px; padding: 4px 7px 0; }
+.gh-phone-key { display: grid; place-items: center; min-width: 0; min-height: 32px; padding: 0; border: 1px solid #253e33; border-top-color: #809e82; border-bottom-width: 3px; border-radius: 3px 3px 6px 6px; background: #385848; color: #cbd5a6; box-shadow: inset 0 1px #62826a, inset 0 -2px #2c4739; }
+.gh-phone-key:hover, .gh-phone-key:focus-visible { background: #557960; color: #fff1c8; }
+.gh-phone-key:active { transform: translateY(1px); }
+.gh-phone-key i { display: block; }
+.gh-phone-key-back { position: relative; width: 12px; height: 2px; background: currentColor; }
+.gh-phone-key-back::before { content: ''; position: absolute; left: 0; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 0 0 2px; transform: translateY(-2px) rotate(-45deg); }
+.gh-phone-key-home { background: #28493a; }
+.gh-phone-key-home i { width: 23px; height: 5px; border: 1px solid #1f392d; background: currentColor; box-shadow: 0 1px #819b76; }
+.gh-phone-key-close { width: 8px; height: 8px; margin-top: -3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+.gh-phone-home { position: relative; display: flex; flex-direction: column; height: 100%; overflow: auto; background: #2b4d42; color: #fff1c5; }
+.gh-phone-home::before { content: ''; position: absolute; inset: 0 0 -1px; background: var(--gh-phone-wallpaper) center bottom / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+.gh-phone-home > * { position: relative; }
+.gh-phone-home-title { padding: 20px 15px 13px; text-shadow: 0 2px #233c32; }
+.gh-phone-home-title p { margin: 0 0 4px; font: 700 10px var(--gh-phone-mono); letter-spacing: .16em; color: #e7d08f; }
+.gh-phone-home-title h2 { margin: 0 0 4px; color: #fff1c1; font: bold clamp(31px, 5vw, 39px)/1.03 var(--gh-phone-title); letter-spacing: -.04em; }
+.gh-phone-home-title div { color: #f1e5b9; font-size: 11px; }
+.gh-phone-app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 19px 4px; padding: 12px 8px 14px; }
+.gh-phone-app { display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; min-height: 64px; padding: 0; border: 0; background: none; color: #fff2cd; font: 700 11px var(--gh-phone-mono); text-shadow: 1px 1px #203c32; }
+.gh-phone-icon { position: relative; display: grid; place-items: center; flex: none; width: 47px; height: 47px; background: var(--gh-phone-icon-fill); border: 2px solid #273f31; border-radius: 8px; box-shadow: inset 0 2px #fff8ce69, inset 0 -3px #324a3b4d, 0 2px #223e34; }
+.gh-phone-pixel-icon { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+.gh-phone-app:hover .gh-phone-icon { transform: translateY(-2px); filter: brightness(1.08); }
+.gh-phone-app:active .gh-phone-icon { transform: translateY(1px); }
+.gh-phone-tone-lime { --gh-phone-icon-fill: #bdca79; }
+.gh-phone-tone-ochre { --gh-phone-icon-fill: #e9bd65; }
+.gh-phone-tone-sea { --gh-phone-icon-fill: #90bdad; }
+.gh-phone-tone-sand { --gh-phone-icon-fill: #decca0; }
+.gh-phone-tone-clay { --gh-phone-icon-fill: #d8a188; }
+.gh-phone-tone-iris { --gh-phone-icon-fill: #afb1cf; }
+.gh-phone-app-unread { position: absolute; top: -5px; right: -6px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 1px; border: 1px solid #713d31; border-bottom-width: 2px; color: #fff0c6; background: #a0523d; font: 700 9px var(--gh-phone-mono); text-shadow: none; }
+
+.gh-phone-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.gh-phone-app-header, .gh-phone-thread-header { display: flex; flex: none; align-items: center; gap: 9px; padding: 10px 11px 9px; border-bottom: 1px solid #b6b28d; background: #e3dabb; }
+.gh-phone-app-header .gh-phone-icon { width: 34px; height: 34px; border-radius: 6px; }
+.gh-phone-app-header .gh-phone-pixel-icon { width: 23px; height: 23px; }
+.gh-phone-app-header h2, .gh-phone-thread-header h2 { margin: 0; color: var(--gh-phone-ink); font: bold 25px/.94 var(--gh-phone-title); }
+.gh-phone-app-header p, .gh-phone-thread-header p { margin: 4px 0 0; color: #4d6150; font-size: 10px; line-height: 1.22; }
+.gh-phone-scroll, .gh-phone-chat { min-height: 0; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a9a984 transparent; }
+.gh-phone-list-row { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 50px; padding: 6px 10px; border: 0; border-bottom: 1px solid #d8cfad; background: transparent; color: var(--gh-phone-ink); text-align: left; }
+.gh-phone-list-row:hover, .gh-phone-list-row:focus-visible { background: #fef5da; }
+.gh-phone-avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 1px solid #839677; background: #c8d6b3; color: #355248; font: 700 11px var(--gh-phone-mono); box-shadow: inset 0 -3px #8aa18740; }
+.gh-phone-avatar-group { border-color: #ac9667; background: #e6d0a1; color: #614c30; }
+.gh-phone-list-text { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.gh-phone-list-text strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.gh-phone-list-text > span { overflow: hidden; color: #526052; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.gh-phone-list-chevron { color: #6c826b; font: 17px/1 var(--gh-phone-title); }
+.gh-phone-thread-unread { background: #ece6c8; }
+.gh-phone-thread-header p { font: 700 9px var(--gh-phone-mono); letter-spacing: .08em; }
+.gh-phone-inline-back { display: grid; place-items: center; flex: none; width: 30px; height: 33px; padding: 0 0 3px; border: 1px solid #a9ab83; border-bottom-width: 2px; color: var(--gh-phone-ink); background: #f2e7c7; font: 800 25px/1 var(--gh-phone-title); }
+.gh-phone-chat { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 10px; background: repeating-linear-gradient(0deg, #ece7ce 0 3px, #eee9d2 3px 4px); }
+.gh-phone-bubble { position: relative; max-width: 90%; padding: 7px 9px; border: 1px solid #d1c5a1; border-bottom-width: 2px; border-radius: 2px 5px 5px; background: #f9efd2; }
+.gh-phone-bubble strong { color: #546948; font-size: 10px; }
+.gh-phone-bubble p { margin: 4px 0 0; color: #33473a; font-size: 11px; line-height: 1.36; }
+.gh-phone-bubble-own { justify-self: end; border-color: #a7b787; border-radius: 5px 2px 5px 5px; background: #dce3bd; }
+.gh-phone-replies { display: grid; gap: 4px; flex: 0 0 auto; max-height: min(105px, 33%); overflow: auto; padding: 6px 8px; border-top: 1px solid #cdcca6; background: #e8dec0; }
+.gh-phone-button { min-height: 30px; border: 1px solid #a6a282; border-bottom: 2px solid #929275; border-radius: 3px; padding: 5px 8px; background: #efe5c8; color: #2e493b; font: 700 11px/1.2 var(--gh-phone-mono); }
+.gh-phone-button:hover, .gh-phone-stop:hover, .gh-phone-inline-back:hover { background: #fff2cd; }
+.gh-phone-button:active, .gh-phone-stop:active, .gh-phone-inline-back:active { transform: translateY(1px); }
+.gh-phone-button:disabled { opacity: .54; }
+.gh-phone-reply { text-align: left; }
+.gh-phone-primary { width: 100%; min-height: 32px; color: #f9edc6; border-color: #284839; border-bottom-color: #18382d; background: #3e634b; box-shadow: inset 0 1px #759776; }
+.gh-phone-primary:hover { background: #557b5d; }
+.gh-phone-primary:disabled:hover { background: #3e634b; }
+
+.gh-phone-map-page { display: grid; align-content: start; gap: 7px; padding: 8px; }
+.gh-phone-map { position: relative; border: 1px solid #284838; background: #3c7778; }
+.gh-phone-map canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; cursor: crosshair; }
+.gh-phone-map-north { position: absolute; top: 5px; right: 6px; pointer-events: none; color: #fff2ca; text-shadow: 1px 1px #274b40; font: 700 9px var(--gh-phone-mono); }
+.gh-phone-map-legend { display: flex; gap: 13px; align-items: center; padding: 0 2px; color: #4b604d; font: 700 10px var(--gh-phone-mono); }
+.gh-phone-map-legend span { display: flex; gap: 4px; align-items: center; }
+.gh-phone-map-legend i { width: 7px; height: 7px; border: 1px solid #2e4939; }
+.gh-phone-legend-you { background: #fde39c; }
+.gh-phone-legend-pin { background: #f3a65e; }
+.gh-phone-map-help { margin: 0 2px; color: #556453; font-size: 10px; line-height: 1.2; }
+.gh-phone-taxi-info { min-height: 34px; padding: 1px 2px; }
+.gh-phone-taxi-info strong { display: block; font-size: 12px; }
+.gh-phone-taxi-info p { margin: 3px 0 0; font-size: 10px; color: #4e6150; line-height: 1.2; }
+.gh-phone-stops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.gh-phone-stop { min-height: 23px; padding: 3px 2px; border: 1px solid #b1ad8b; border-bottom-width: 2px; border-radius: 2px; background: #eddfba; color: var(--gh-phone-ink); font: 700 9px/1.1 var(--gh-phone-mono); }
+.gh-phone-stop-selected { border-color: #6e8b68; background: #cad8a7; }
+
+.gh-phone-card-list { display: grid; align-content: start; gap: 6px; padding: 8px; }
+.gh-phone-card { padding: 8px; border: 1px solid #d4c8a1; border-bottom-width: 2px; background: #f9efd4; }
+.gh-phone-card > div { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.gh-phone-card strong { font-size: 11px; }
+.gh-phone-card > div > span { max-width: 46%; font: 700 9px/1.1 var(--gh-phone-mono); color: #52664e; text-align: right; }
+.gh-phone-card p, .gh-phone-empty { margin: 5px 0 0; color: #53614f; font-size: 11px; line-height: 1.3; }
+.gh-phone-empty { margin: 11px; }
+.gh-phone-inventory-card { display: flex; align-items: flex-start; gap: 8px; }
+.gh-phone-inventory-card > div { display: block; }
+.gh-phone-inventory-card .gh-phone-icon { width: 32px; height: 32px; border-radius: 5px; }
+.gh-phone-inventory-card .gh-phone-pixel-icon { width: 22px; height: 22px; }
+
+.gh-phone-camera-page { display: grid; align-content: start; justify-items: center; gap: 9px; padding: 8px; }
+.gh-phone-camera-page > p { margin: 0; font-size: 11px; }
+.gh-phone-viewfinder { position: relative; width: 100%; overflow: hidden; border: 2px solid #263e33; background: #244c40; }
+.gh-phone-viewfinder::before { content: ''; position: absolute; inset: 10px; border: 1px dashed #f9e8b689; pointer-events: none; }
+.gh-phone-viewfinder > span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #f9e8b6ab; }
+.gh-phone-viewfinder canvas, .gh-phone-full-photo { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.gh-phone-full-photo { border: 2px solid #263e33; background: #244c40; }
+.gh-phone-camera-flash::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #fff6d4; animation: gh-phone-flash .20s ease-out both; }
+@keyframes gh-phone-flash { from { opacity: .85; } to { opacity: 0; } }
+.gh-phone-shutter { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 2px solid #355141; background: #f8ebc8; }
+.gh-phone-shutter i { display: block; width: 24px; height: 24px; border-radius: 50%; background: #e1be84; border: 1px solid #a58353; box-shadow: inset 0 1px #f5dda5; }
+.gh-phone-photo-label { color: #4b6250; font-size: 10px; }
+.gh-phone-photo-roll { display: grid; width: 100%; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.gh-phone-photo-roll button { min-width: 0; padding: 0; border: solid #274e3a; border-width: 1px 1px 2px; background: #315142; }
+.gh-phone-photo-roll img { display: block; width: 100%; image-rendering: pixelated; aspect-ratio: 1.5; object-fit: cover; }
+
+@media (max-width: 570px) {
+  .gh-phone-anchor { left: 8px; }
+  .gh-phone {
+    right: auto;
+    width: calc(100% - 18px);
+    transition: transform .29s cubic-bezier(.22, .83, .3, 1), width .22s ease-out;
+  }
+  .gh-phone:not(.gh-phone-open) { width: clamp(94px, calc(100vw - 224px), 163px); }
+  .gh-phone:not(.gh-phone-open) .gh-phone-brand small,
+  .gh-phone:not(.gh-phone-open) .gh-phone-peek-hint kbd { display: none; }
+}
+@media (max-width: 355px) {
+  .gh-phone:not(.gh-phone-open) .gh-phone-brand strong { font-size: 13px; }
+  .gh-phone:not(.gh-phone-open) .gh-phone-peek { padding-inline: 4px; }
+  .gh-phone:not(.gh-phone-open) .gh-phone-peek-hint > i { display: none; }
+}
+@media (max-height: 650px) {
+  .gh-phone-anchor { height: min(535px, calc(100% - 8px)); }
+  .gh-phone-home-title { padding-top: 14px; }
+}
+@media (max-height: 470px) {
+  .gh-phone-anchor { height: calc(100% - 4px); }
+  .gh-phone-home-title { padding: 9px 13px 5px; }
+  .gh-phone-home-title h2 { font-size: 28px; }
+  .gh-phone-app-grid { padding-top: 5px; gap: 8px 3px; }
+  .gh-phone-app .gh-phone-icon { width: 37px; height: 37px; }
+  .gh-phone-app { min-height: 48px; gap: 3px; }
+  .gh-phone-app .gh-phone-pixel-icon { width: 23px; height: 23px; }
+  .gh-phone-app-header { padding: 6px 9px; }
+  .gh-phone-map { width: min(100%, 225px); margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-phone, .gh-phone-camera-flash::after { transition: none; animation: none; }
+  .gh-phone-camera-flash::after { display: none; }
+}
