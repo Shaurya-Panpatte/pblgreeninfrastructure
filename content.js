@@ -131,7 +131,7 @@ export const PROJECTS = {
   urban: {
     id: 'urban', title: 'Keep the Crossing Dry', region: 'Urban City',
     lead: 'flora', neighbors: ['nia', 'teo'],
-    problem: 'Rain from the bakery floods the school crossing.',
+    problem: 'Rain from a bakery roof floods the crossing children use to get home from school.',
     agreements: [
       {id: 'curb', title: 'Water by the curb', reply: 'Let’s send water by the curb.', line: 'I think that can work. Teo gets to keep his space, and the rain has somewhere to go. I’m curious how much that curb can hold when we get a really heavy shower.'},
       {id: 'garden', title: 'Water to the courtyard', reply: 'Let’s send water to the courtyard.', line: 'Nia will be glad to hear it. I’ll tell Teo we’ve settled on the courtyard so he has time to work out his deliveries.'}
@@ -151,7 +151,7 @@ export const PROJECTS = {
   forest: {
     id: 'forest', title: 'Help Deer Cross', region: 'Forest Frontier',
     lead: 'woody', neighbors: ['farmer'],
-    problem: 'Deer turn back at the bare gaps by the tunnel.',
+    problem: 'Deer turn back at the open ground around a tunnel meant to get them safely under the road.',
     agreements: [
       {id: 'brook', title: 'Plant by the stream', reply: 'Let’s plant along the stream.', line: 'I’ve seen enough tracks along the water to feel good about that route. I’ll tell Ada we’re working near the stream so she knows why the wet-weather path is tight.'},
       {id: 'orchard', title: 'Plant by the orchard', reply: 'Let’s plant along the orchard.', line: 'Ada will be relieved about the gate. I’ll come back at first light and see if the deer are following the orchard edge.'}
@@ -171,7 +171,7 @@ export const PROJECTS = {
   river: {
     id: 'river', title: 'Keep the Ferry Water Clear', region: 'Riverlands',
     lead: 'river', neighbors: ['boater'],
-    problem: 'Muddy rain can flow into the ferry landing.',
+    problem: 'Muddy water from the hills reaches the dock where the school ferry picks up passengers.',
     agreements: [
       {id: 'bend', title: 'Send rain through reeds', reply: 'Let’s send the muddy rain through the reeds.', line: 'Remy will be glad to hear that. I’ll let Jules know the ferry steps might stay wet a little longer after a storm.'},
       {id: 'spillway', title: 'Split the rain flow', reply: 'Let’s split the muddy rain between two paths.', line: 'I can see why Jules wants the steps clear. I’ll check on Remy’s fish after the next storm and see how much mud went past the reeds.'}
@@ -191,7 +191,7 @@ export const PROJECTS = {
   dry: {
     id: 'dry', title: 'Fill the Rain Tanks', region: 'Drylands',
     lead: 'terra', neighbors: ['nurser'],
-    problem: 'Rain runs off the roof and misses the two tanks.',
+    problem: 'Rainwater misses two storage tanks, leaving homes and a tree nursery short of water.',
     agreements: [
       {id: 'households', title: 'Fill homes first', reply: 'Let’s fill the home tank first.', line: 'Vale will be relieved. I’ll explain to Sam that the first of a small shower will go to the houses.'},
       {id: 'nursery', title: 'Fill the plant tank first', reply: 'Let’s fill the plant tank first.', line: 'Those young trees have had a rough summer. I’ll let Vale know the well might still get some use after a light shower.'}
@@ -211,7 +211,7 @@ export const PROJECTS = {
   coast: {
     id: 'coast', title: 'Protect the Shore', region: 'Coastal Cove',
     lead: 'captain', neighbors: ['coral'],
-    problem: 'Waves are washing away sand near the ferry.',
+    problem: 'Waves are washing away the shore beside the passenger ferry dock and fish market.',
     agreements: [
       {id: 'landing', title: 'Keep the main dock', reply: 'Let’s keep the ferry at its main dock.', line: 'I’m glad my passengers can keep the short walk. I’ll talk to Mira about the part of the bank that has to stay open for the ferry.'},
       {id: 'dunes', title: 'Move the ferry east', reply: 'Let’s move the ferry to the east dock.', line: 'I’ll tell the morning passengers we’re moving east. It’ll be strange tying up somewhere else, but I’d like that bank to be here for the next ferry captain.'}
@@ -231,7 +231,7 @@ export const PROJECTS = {
   metro: {
     id: 'metro', title: 'Cool the Walk and Protect Shops', region: 'Eco Metropolis',
     lead: 'mayor', neighbors: ['student'],
-    problem: 'The school walk is too hot. Rain flows downhill into the shops.',
+    problem: 'Children have little shade on the walk home from school, and rain from a parking lot floods nearby shops.',
     agreements: [
       {id: 'shade', title: 'Shade the school first', reply: 'Let’s shade the school walk first.', line: 'Leena will have some good news to take back to school. I’ll stop by Orin’s and let him know when the second crew can come.'},
       {id: 'runoff', title: 'Protect the shops first', reply: 'Let’s protect the shops first.', line: 'Orin can stop watching the sky every time he puts out a new crate. I’ll tell Leena the school’s shade is still on the list.'}

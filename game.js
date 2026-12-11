@@ -287,6 +287,7 @@ function startGame(state, run=null) {
   save();
   phone.refresh();
   if (progress.finale) showEnding();
+  else if (!savedLocal && !Object.keys(progress.agreements).length) openPanel('intro');
 }
 function leaveGame() {
   save();
@@ -1250,14 +1251,29 @@ function openPanel(id) {
         '<label class="settings-row">Dialogue typewriter <input data-setting="typewriter" type="checkbox" '+(settings.typewriter?'checked':'')+'></label>'+
         '<label class="settings-row">Reduce motion <input data-setting="reduced" type="checkbox" '+(settings.reduced?'checked':'')+'></label>');
       break;
+    case 'intro':
+      setPanel(id,'Welcome to Greenhaven',
+        '<p>You’re the Eco Guardian. Talk to three residents in each district, agree on a plan, then build and test it. A storm is coming, and your work will help the island face it.</p>'+
+        '<div class="panel-list onboarding-grid">'+REGION_IDS.map(region=>
+          '<article><h3>'+escape(byRegion[region].name)+'</h3><p>'+escape(PROJECTS[region].problem)+'</p></article>').join('')+'</div>'+
+        '<p>You start in Urban City. Mayor Green is near the flooded school crossing.</p>'+
+        '<div class="panel-actions">'+button(inGame()?'Begin exploring':'Back to title','close',{style:'primary',glyph:'play'})+
+        button('How to Play','how',{glyph:'help'})+'</div>',{wide:true,kicker:'Your first expedition'});
+      break;
     case 'how':
-      setPanel(id,'How to Play','<div class="panel-list">'+[
-        ['Walk and talk','Click anywhere you can walk. Click a person or marked work site to approach and interact. You can also move with WASD or the arrow keys and interact with E.'],
-        ['Listen and choose','Click the dialogue box to reveal a line, then click again to advance. Your reply is shown before a promise is recorded. You can visit the six districts in any order.'],
-        ['Build and test','Each district has a different job. Read your Field Journal for what you learned. You can rearrange a design until you run its test. Real tests and agreements stay on record.'],
-        ['Use your phone','Click the handset at the lower left or press P. Read messages, place waypoints and call a taxi. Meet the taxi at the pickup before boarding.'],
-        ['Weather the storm','When all six tests are on record, coordinate crews at the response station in Eco Metropolis. Complete local follow-ups before the storm to improve your restoration score.'],
-      ].map(([title,text])=>'<article><h3>'+escape(title)+'</h3><p>'+escape(text)+'</p></article>').join('')+'</div>');
+      setPanel(id,'How to Play',
+        '<p><strong>Your goal</strong> · Complete a real test in all six districts, then send crews to help Greenhaven through the storm. You can visit the districts in any order.</p>'+
+        '<div class="panel-list onboarding-grid">'+[
+          ['Move and interact','Click the ground to walk, or use WASD, the arrow keys, or the touch arrows. Click a person, sign, or work spot to approach it. Press E or use Interact when you’re close.'],
+          ['Talk and choose','Click the dialogue box or press E to reveal the current line. Press again for the next line. Hear from all three residents in a district before choosing a plan with the project lead.'],
+          ['Show steps and map pins','Show steps opens your checklist. Mark next stop or Mark on map places a pin. Map opens the island view, and Walk to pin takes you to the marked spot.'],
+          ['Build and run a test','Click the marked work spots to plant, fit parts, or assign jobs. In the Roof Workshop, click a material and then a slot. When you’re ready, use the test station. Each plan and real test is final.'],
+          ['Use your phone','Click the handset or press P. Messages shows local chats. Atlas shows the island. Taxi lets you pick a stop, travel to the pickup point, and board. Journal tracks jobs, Pack shows supplies, and Camera takes photos.'],
+          ['Menus and settings','Esc closes the current screen or opens Pause. Sound toggles audio. Settings controls volume, the typewriter effect, and motion. Field Journal records what you’ve learned.'],
+          ['Finish the expedition','After six tests, go to the Storm Response Station in Eco Metropolis. Send crews where they’re needed most. Extra local jobs before the storm can improve your restoration score.'],
+          ['Guest and ranked play','New Game starts a guest expedition. Continue loads your guest save. Ranked Play lets you sign in, start a timed expedition, and share your final score on the leaderboard.'],
+        ].map(([title,text])=>'<article><h3>'+escape(title)+'</h3><p>'+escape(text)+'</p></article>').join('')+'</div>'+
+        '<div class="panel-actions">'+button('Island overview','intro',{glyph:'map'})+button('Close','close',{style:'primary'})+'</div>',{wide:true});
       break;
     case 'credits':
       setPanel(id,'Credits','<p><strong>Eco Quest · The Green Frontier</strong></p><p>The island, game sprites, writing and synthesized music were created for this remake. The title illustration was generated for Greenhaven.</p><p>DM Sans and Pixelify Sans are distributed under the SIL Open Font License.</p><p>Based on the Greenhaven campaign and design brief.</p>');
