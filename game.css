@@ -1,6 +1,6 @@
-@font-face{font-family:"Pixelify Sans";src:url("assets/pixelify-sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Jersey 10";src:url("assets/jersey10-regular.ttf") format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:"DM Sans";src:url("assets/dm-sans.woff2") format("woff2");font-weight:400 800;font-display:swap}
-:root{color-scheme:dark;--pixel:"Pixelify Sans",monospace;--ui:"DM Sans",system-ui,sans-serif;--ink:#111c17;--panel:#192620;--panel-deep:#15211c;--border:#3b5040;--text:#f0edda;--muted:#abb8a3;--green:#c7e49b;--green-dim:#a6c587;--amber:#eac180;--ease:cubic-bezier(.24,.8,.35,1)}
+:root{color-scheme:dark;--pixel:"Jersey 10","DM Sans",system-ui,sans-serif;--ui:"DM Sans",system-ui,sans-serif;--ink:#111c17;--panel:#192620;--panel-deep:#15211c;--border:#3b5040;--text:#f0edda;--muted:#abb8a3;--green:#c7e49b;--green-dim:#a6c587;--amber:#eac180;--ease:cubic-bezier(.24,.8,.35,1)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{min-height:100svh;margin:0;background:radial-gradient(ellipse at 38% -10%,#27382b 0%,#16221a 41%,#101913 87%);color:var(--text);font:500 14px/1.45 var(--ui);overscroll-behavior:none}
@@ -213,4 +213,26 @@ kbd{font:700 11px var(--ui);border:1px solid #617360;background:#1e2e24;color:#d
 
 @media (min-width: 620px) {
   .panel-list.onboarding-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* High contrast objective and easy-to-read numbers, including on smaller screens. */
+.objective{width:min(320px,44%);padding:14px 15px;background:#172d22f5;border:2px solid #eac180;border-left:5px solid #eac180;box-shadow:0 4px 0 #10261b99,0 6px 22px #101f1755}
+.objective .kicker{color:#f4cf8c;font-size:12px;font-weight:700;letter-spacing:.08em}
+.objective .kicker .icon{width:16px;height:16px}
+.objective strong{font:700 24px/1.06 var(--pixel);color:#f9efc9;margin:8px 0 6px;letter-spacing:.015em}
+.objective p{font-size:13px;line-height:1.4;color:#e1ead2}
+.objective button{font-size:12px;color:#d7edac}
+.metric strong{font:700 17px/1 var(--ui);font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .objective{top:69px;width:min(270px,48%);padding:10px 11px}
+  .objective .kicker{font-size:10px}
+  .objective strong{font-size:20px}
+  .objective p{font-size:12px}
+  .objective button{font-size:11px}
+}
+@media(max-width:470px){
+  .objective{top:47px;width:48%;max-width:48%;padding:8px 9px}
+  .objective strong{font-size:19px}
+  .objective p{font-size:11px}
+  .metric strong{font-size:13px}
 }

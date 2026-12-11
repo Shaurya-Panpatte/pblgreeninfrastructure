@@ -210,13 +210,13 @@ function updateHud(force=false) {
   let headline;
   let desc;
   if (progress.finale) {
-    headline = ENDINGS[computeEnding(progress)].title; desc = 'Expedition complete. Explore the changes or read the record.';
+    headline = ENDINGS[computeEnding(progress)].title; desc = 'Game complete. Explore the island or read your journal.';
   } else if (count === 6) {
-    headline = 'Storm over Greenhaven'; desc = 'Meet at the response station south of Eco Metropolis.';
+    headline = 'Storm over Greenhaven'; desc = 'Go to the Storm Response Station south of Eco Metropolis.';
   } else if (guide) {
     headline = 'Follow '+personFor(guide.actor).name; desc = 'Your guide will wait if you fall behind.';
   } else if (progress.results[regionId]) {
-    headline = count+' of 6 projects tested'; desc = progress.sides[regionId] ? 'Choose another district on the map.' : 'A local follow-up is available. Or visit another district.';
+    headline = count+' of 6 projects tested'; desc = progress.sides[regionId] ? 'Choose another district on the map.' : 'Do an extra job or visit another district.';
   } else if (progress.agreements[regionId]) {
     headline = projectGuide(regionId,progress.agreements[regionId]).goal;
     desc = fieldTask(regionId).text;
@@ -224,8 +224,8 @@ function updateHud(force=false) {
     headline = 'Meet Mayor Green'; desc = 'The mayor is waiting beside the crossing.';
   } else {
     const remaining=missingVoices(regionId);
-    headline=remaining.length?'Hear from '+PEOPLE[remaining[0]].name:'Return to '+PEOPLE[project.lead].name;
-    desc=remaining.length?heardIn(regionId).length+' of '+voicesIn(regionId).length+' people heard. '+project.problem:'Choose a plan with '+PEOPLE[project.lead].name+'.';
+    headline=remaining.length?'Talk to '+PEOPLE[remaining[0]].name:'Return to '+PEOPLE[project.lead].name;
+    desc=remaining.length?'Talked to '+heardIn(regionId).length+' of '+voicesIn(regionId).length+' people. '+project.problem:'Choose a plan with '+PEOPLE[project.lead].name+'.';
   }
   const target=regionalProjectStep();
   const guideRegion=count===6?'finale':regionId;
@@ -245,10 +245,10 @@ function renderTitle() {
   $('phone-mount').hidden = true;
   $('menu-label').textContent = 'Menu';
   $('footer-status').textContent = 'Greenhaven Island';
-  $('save-status').textContent = 'Guest expedition';
+  $('save-status').textContent = 'Guest game';
   const guest = readStorage(guestKey);
   $('title-view').innerHTML =
-    '<div class="title-copy"><div class="title-eyebrow">Welcome to Greenhaven</div><h1>Eco Quest</h1><h2>The Green Frontier</h2><p>Explore a living island, meet the people who call it home, and bring six districts back to life.</p><div class="title-actions">'+
+    '<div class="title-copy"><div class="title-eyebrow">Welcome to Greenhaven</div><h1>Eco Quest</h1><h2>The Green Frontier</h2><p>Solve six environmental problems and protect Greenhaven from a storm.</p><div class="title-actions">'+
     (guest ? button('Continue','continue',{style:'primary',glyph:'play'})+button('New Game','new',{style:'subtle'}) : button('New Game','new',{style:'primary',glyph:'play'}))+
     button('Ranked Play','ranked',{style:'subtle',glyph:'award'})+'</div><div class="title-secondary">'+
     '<button type="button" data-ui="how">'+icon('help')+' How to Play</button><button type="button" data-ui="settings">'+icon('gear')+' Settings</button><button type="button" data-ui="credits">Credits</button></div></div>'+
@@ -313,7 +313,7 @@ function fieldTask(region) {
   }
   const station=byObject['site-'+region];
   return {object:station,text:remaining.length?
-    'Your supplies are placed. Check the steps or run the test.':'Return to the '+station.label+' and run the test.'};
+    'You have used all your supplies. Check Show steps or run the test.':'Return to the '+station.label+' and run the test.'};
 }
 
 function regionalProjectStep() {
@@ -609,7 +609,7 @@ function meet(object,replay=false) {
     updateHud(true);
     say(key,resultCount()===6 ? FINALE.introduction : person.hello,() => {
       if (resultCount()===6) showDock({title:'Storm Response',role:'Field Journal',text:FINALE.objective,
-        actions:[{label:'Mark the response station',style:'primary',run:() => {setWaypoint(byObject['site-finale']);stopDialogue();}},{label:'I’ll be there.',run:stopDialogue}]});
+        actions:[{label:'Mark the response station',style:'primary',run:() => {setWaypoint(byObject['site-finale']);stopDialogue();}},{label:'I will be there.',run:stopDialogue}]});
     });
     save();
     return;
@@ -619,9 +619,23 @@ function meet(object,replay=false) {
   const promise=progress.agreements[object.region];
   const reaction=REACTIONS[object.region]?.[promise]?.[key];
   if (result) {
-    say(key,person.after?.[result.grade] || project.outcomes[result.grade],() => {
+    let after = person.after?.[result.grade] || project.outcomes[result.grade];
+    if (object.region==='forest') {
+      const cartBlocked=result.cartBlocked ?? (progress.plans.forest?.['forest-6']==='native');
+      const crossed=result.deerCrossed ?? (result.quality>=.7);
+      if (key==='farmer') after=cartBlocked
+        ? (crossed?'The deer crossed safely, but the trees block my cart lane. I am not happy about taking the longer route.':'The deer still cannot cross, and my cart lane is blocked. This plan did not work for me.')
+        : (crossed?'The deer crossed safely, and I can still use my cart lane.':'My cart lane is open, but the deer still need help.');
+      if (key==='woody') after=crossed
+        ? (cartBlocked?'The deer used the tunnel safely. The extra trees helped, but Ada lost her cart lane.':'The deer used the tunnel safely. I would still like more shelter along their route.')
+        : 'The deer still turn back. They need more trees near the tunnel.';
+      if (key==='iona') after=crossed
+        ? (cartBlocked?'The deer made it across, and the new trees give the animals more shelter.':'The deer crossed safely, but the route has less shelter than I wanted.')
+        : 'The deer still cannot reach the woods safely.';
+    }
+    say(key,after,() => {
       if (lead && !progress.sides[object.region] && !progress.finale) showDock({title:project.side.title,role:'Extra job',text:project.side.description,
-        actions:[{label:'Mark that on my map.',style:'primary',run:() => {setWaypoint(byObject['side-'+object.region]);stopDialogue();}},{label:'I’ll keep looking around.',run:stopDialogue}]});
+        actions:[{label:'Mark on map',style:'primary',run:() => {setWaypoint(byObject['side-'+object.region]);stopDialogue();}},{label:'Keep exploring',run:stopDialogue}]});
     });
     return;
   }
@@ -659,8 +673,8 @@ function showConsultationDock(object) {
   const next=missingVoices(region)[0] || PROJECTS[region].lead;
   const proposal=PROJECTS[region].agreements.find(a=>a.id===CONSULTATIONS[region][key].choice);
   showDock({title:'Field Journal',role:CONSULTATIONS[region][key].place,
-    text:person.name+' prefers “'+proposal.title+'.” '+heardIn(region).length+' of '+voicesIn(region).length+' people heard.',
-    actions:[{label:'Locate '+PEOPLE[next].name,style:'primary',run:()=>trackResident(region,next)},{label:'Back to the island',run:stopDialogue}]});
+    text:person.name+' prefers “'+proposal.title+'.” Talked to '+heardIn(region).length+' of '+voicesIn(region).length+' people.',
+    actions:[{label:'Talk to '+PEOPLE[next].name,style:'primary',run:()=>trackResident(region,next)},{label:'Back to the island',run:stopDialogue}]});
 }
 function showProjectProposal(object) {
   const key=object.person||object.id;
@@ -674,11 +688,11 @@ function showProjectProposal(object) {
   }
   const unheard=missingVoices(object.region);
   if(unheard.length) {
-    for(const id of unheard) actions.push({label:'Locate '+PEOPLE[id].name,run:()=>trackResident(object.region,id)});
+    for(const id of unheard) actions.push({label:'Talk to '+PEOPLE[id].name,run:()=>trackResident(object.region,id)});
   } else {
     actions.push({label:'Compare plans',style:'primary',run:()=>showAgreements(object)});
   }
-  actions.push({label:'Hear the story again',run:()=>meet(object,true)});
+  actions.push({label:'Talk again',run:()=>meet(object,true)});
   actions.push({label:'Back to the island',run:stopDialogue});
   showDock({title:'Field Journal',role:person.name,text:project.problem,actions});
 }
@@ -687,7 +701,7 @@ function showAgreements(object) {
   const project=PROJECTS[region];
   const key=object.person||object.id;
   const actions=project.agreements.map(agreement => ({
-    label:agreement.title+' · '+Object.entries(CONSULTATIONS[region])
+    label:agreement.title+' · Supported by: '+Object.entries(CONSULTATIONS[region])
       .filter(([,position])=>position.choice===agreement.id).map(([id])=>PEOPLE[id].name).join(', '),
     run:()=>showDock({title:agreement.title,role:'Choose a plan',
       text:AGREEMENT_EFFECTS[region][agreement.id].tradeoff+' This choice is final.',
@@ -730,7 +744,7 @@ function interact(object) {
       {label:'Back to the island',run:stopDialogue}]});
 }
 function activePlanName(object) {
-  return WORK[object.id]?.options.find(([value]) => value===progress.plans[object.region]?.[object.id])?.[1] || 'Unworked';
+  return WORK[object.id]?.options.find(([value]) => value===progress.plans[object.region]?.[object.id])?.[1] || 'Not built';
 }
 function useWork(object) {
   const work=WORK[object.id];
@@ -745,7 +759,7 @@ function useWork(object) {
   const limit=projectLimits[region];
   const newShore=object.id==='coast-7' && progress.agreements.coast==='dunes';
   if (object.id==='forest-6' && progress.agreements.forest==='orchard') {
-    showDock({title:work.label,role:'Cart route',text:'Ada’s agreement keeps this lane open. Continue along the orchard edge.',
+    showDock({title:work.label,role:'Cart route',text:'The willow plan keeps Ada’s cart lane open. Plant at the marked tree spots instead.',
       actions:[{label:'Leave the lane clear',run:stopDialogue}]});
     return;
   }
@@ -810,7 +824,7 @@ function showSiteMenu(object) {
   if (region==='urban') {openUrban();return;}
   const total=Object.keys(progress.plans[region]||{}).length;
   const task=fieldTask(region);
-  showDock({title:project.title,role:'Test station',text:total?'You can run the test when you’re ready.':task.text,actions:[
+  showDock({title:project.title,role:'Test station',text:total?'Run the test when you are ready.':task.text,actions:[
     total?{label:'Run test',style:'primary',run:()=>confirmField(region)}:
       {label:'Mark next stop',style:'primary',run:()=>{setWaypoint(task.object);stopDialogue();}},
     {label:'Show steps',run:()=>openGuide(region)},
@@ -843,7 +857,7 @@ function completeFieldTest(test) {
   const project=PROJECTS[test.region];
   const impact=agreementImpact(test.result);
   showDock({title:project.title,role:gradeLabel(test.result.grade),
-    text:test.result.detail+(impact?' Agreement impact · '+impact:''),actions:[
+    text:test.result.detail+(impact?' Effect of your plan · '+impact:''),actions:[
     {label:'Back to the island',style:'primary',run:() => {
       stopDialogue();
       if (!test.replay) toast(resultCount()===6?'All six tests are on record. Find the storm response station.':'Test recorded · Check your messages.');
@@ -894,7 +908,7 @@ function callTaxi(destination) {
   const ride=routePath(player,stop,{roadsOnly:true});
   if (!ride.length || distance(player,ride[0])>150) return 'There’s no safe roadside pickup here. Walk closer to a road.';
   const pickup={...ride[0],name:byRegion[sampleRegion(ride[0])].name+' curb'};
-  if (distance(pickup,stop)<24) return 'You’re already close to this stop.';
+  if (distance(pickup,stop)<24) return 'You are already close to this stop.';
   const curbRoute=routePath(player,pickup);
   if (!curbRoute.length || distance(curbRoute.at(-1),pickup)>19) return 'There’s no safe footpath to this pickup.';
   const dispatch=[...taxiStops].sort((a,b)=>distance(a,pickup)-distance(b,pickup)).find(item=>distance(item,pickup)>57) || taxiStops[0];
@@ -978,7 +992,7 @@ function threadEntries(thread) {
 function phoneModel() {
   const timeMinutes=532+Math.floor(local.seconds*1.4);
   const clock=String(Math.floor(timeMinutes/60)%24).padStart(2,'0')+':'+String(timeMinutes%60).padStart(2,'0');
-  const inventory=[{name:'Field notebook',icon:'journal',quantity:1,description:'Observations and agreements for this expedition.'}];
+  const inventory=[{name:'Field notebook',icon:'journal',quantity:1,description:'Your notes and chosen plans.'}];
   const equipment={
     urban:['Roof materials','Four layers and an outlet at the workshop.','pack',4],
     forest:['Native saplings','Plant cover beside the underpass.','sprout',4],
@@ -1240,7 +1254,7 @@ function openPanel(id) {
   if (phone.isOpen()) phone.close();
   switch (id) {
     case 'pause':
-      setPanel(id,inGame()?'Expedition paused':'Main menu','<div class="panel-actions">'+
+      setPanel(id,inGame()?'Game paused':'Main menu','<div class="panel-actions">'+
         (inGame()?button('Resume','close',{style:'primary',glyph:'play'})+button('Field Journal','journal',{glyph:'book'})+button('Back to title','title'):button('Back to title','close',{style:'primary'}))+
         button('Eco Encyclopedia','encyclopedia')+button('Settings','settings',{glyph:'gear'})+button('How to Play','how',{glyph:'help'})+button('Ranked Play','ranked',{glyph:'award'})+button('Credits','credits')+'</div>');
       break;
@@ -1253,30 +1267,29 @@ function openPanel(id) {
       break;
     case 'intro':
       setPanel(id,'Welcome to Greenhaven',
-        '<p>You’re the Eco Guardian. Talk to three residents in each district, agree on a plan, then build and test it. A storm is coming, and your work will help the island face it.</p>'+
+        '<p>You are the Eco Guardian. A storm is coming. Fix six environmental problems using green infrastructure: trees, plants and structures that work with nature.</p>'+
         '<div class="panel-list onboarding-grid">'+REGION_IDS.map(region=>
           '<article><h3>'+escape(byRegion[region].name)+'</h3><p>'+escape(PROJECTS[region].problem)+'</p></article>').join('')+'</div>'+
-        '<p>You start in Urban City. Mayor Green is near the flooded school crossing.</p>'+
+        '<p><strong>Start:</strong> Talk to Mayor Green near the flooded school crossing in Urban City.</p>'+
         '<div class="panel-actions">'+button(inGame()?'Begin exploring':'Back to title','close',{style:'primary',glyph:'play'})+
-        button('How to Play','how',{glyph:'help'})+'</div>',{wide:true,kicker:'Your first expedition'});
+        button('How to Play','how',{glyph:'help'})+'</div>',{wide:true,kicker:'Your mission'});
       break;
     case 'how':
       setPanel(id,'How to Play',
-        '<p><strong>Your goal</strong> · Complete a real test in all six districts, then send crews to help Greenhaven through the storm. You can visit the districts in any order.</p>'+
+        '<p><strong>Goal:</strong> Solve the problems in all six districts. Talk, choose a plan, build, then test your work. Finish by preparing the island for the storm.</p>'+
         '<div class="panel-list onboarding-grid">'+[
-          ['Move and interact','Click the ground to walk, or use WASD, the arrow keys, or the touch arrows. Click a person, sign, or work spot to approach it. Press E or use Interact when you’re close.'],
-          ['Talk and choose','Click the dialogue box or press E to reveal the current line. Press again for the next line. Hear from all three residents in a district before choosing a plan with the project lead.'],
-          ['Show steps and map pins','Show steps opens your checklist. Mark next stop or Mark on map places a pin. Map opens the island view, and Walk to pin takes you to the marked spot.'],
-          ['Build and run a test','Click the marked work spots to plant, fit parts, or assign jobs. In the Roof Workshop, click a material and then a slot. When you’re ready, use the test station. Each plan and real test is final.'],
-          ['Use your phone','Click the handset or press P. Messages shows local chats. Atlas shows the island. Taxi lets you pick a stop, travel to the pickup point, and board. Journal tracks jobs, Pack shows supplies, and Camera takes photos.'],
-          ['Menus and settings','Esc closes the current screen or opens Pause. Sound toggles audio. Settings controls volume, the typewriter effect, and motion. Field Journal records what you’ve learned.'],
-          ['Finish the expedition','After six tests, go to the Storm Response Station in Eco Metropolis. Send crews where they’re needed most. Extra local jobs before the storm can improve your restoration score.'],
-          ['Guest and ranked play','New Game starts a guest expedition. Continue loads your guest save. Ranked Play lets you sign in, start a timed expedition, and share your final score on the leaderboard.'],
+          ['Move and talk','Click or tap to move, or use WASD or the arrow keys. Click a person or work spot to go there. Press E or Interact when you are close. Click the dialogue or press E to continue.'],
+          ['Current objective','Follow the Current objective box. Show steps gives you a checklist. Mark next stop puts a pin on the map, and Walk to pin takes you there.'],
+          ['Choose a plan','Talk to all three people in each district. They may want different things. Compare both plans and decide which problem matters most. Your choice is final.'],
+          ['Build and test','Follow Show steps and click work spots to place trees, pipes or other items. Use the district test station to see if your solution works. You can only run each test once.'],
+          ['Phone (P)','Click Phone or press P. Messages has local chats, Map shows the island, Taxi helps you travel, Journal tracks jobs, Supplies shows your items, and Camera takes photos.'],
+          ['Finish the game','Complete all six tests, then go to the Storm Response Station in Eco Metropolis. Send up to three teams to the districts that need help. Extra jobs improve your score.'],
+          ['Save and settings','Esc opens the menu or closes a screen. Continue loads your guest save. Ranked Play lets you compete for scores and times. Use Sound or Settings to change audio.'],
         ].map(([title,text])=>'<article><h3>'+escape(title)+'</h3><p>'+escape(text)+'</p></article>').join('')+'</div>'+
         '<div class="panel-actions">'+button('Island overview','intro',{glyph:'map'})+button('Close','close',{style:'primary'})+'</div>',{wide:true});
       break;
     case 'credits':
-      setPanel(id,'Credits','<p><strong>Eco Quest · The Green Frontier</strong></p><p>The island, game sprites, writing and synthesized music were created for this remake. The title illustration was generated for Greenhaven.</p><p>DM Sans and Pixelify Sans are distributed under the SIL Open Font License.</p><p>Based on the Greenhaven campaign and design brief.</p>');
+      setPanel(id,'Credits','<p><strong>Eco Quest · The Green Frontier</strong></p><p>The island, game sprites, writing and synthesized music were created for this remake. The title illustration was generated for Greenhaven.</p><p>DM Sans and Jersey 10 are distributed under the SIL Open Font License.</p><p>Based on the Greenhaven campaign and design brief.</p>');
       break;
     case 'journal': renderJournal();break;
     case 'encyclopedia': renderEncyclopedia();break;
@@ -1284,7 +1297,7 @@ function openPanel(id) {
     case 'boards': showBoards(selectedBoard);break;
     case 'new':
       if(!readStorage(guestKey)) {startGame();return;}
-      setPanel(id,'Start a new expedition?','<p>A fresh guest expedition replaces your current guest save. You can return to your current island with Continue.</p><div class="panel-actions">'+button('Start new expedition','fresh',{style:'primary',glyph:'play'})+button('Cancel','close')+'</div>');
+      setPanel(id,'Start a new game?','<p>Starting a new game replaces your guest save. Choose Continue to keep playing your saved game.</p><div class="panel-actions">'+button('Start new game','fresh',{style:'primary',glyph:'play'})+button('Cancel','close')+'</div>');
       break;
   }
 }
@@ -1333,10 +1346,10 @@ function renderJournal() {
     const note=recorded ? projectGuide(id,recorded.id).goal : project.problem;
     const agreementScore=agreementImpact(result);
     const details=result?'<p><strong>'+gradeLabel(result.grade)+'</strong> · '+escape(result.detail)+'</p>'+
-      (agreementScore?'<p>Agreement impact · '+escape(agreementScore)+'</p>':''):'';
+      (agreementScore?'<p>Effect of your plan · '+escape(agreementScore)+'</p>':''):'';
     const perspectives=Object.entries(CONSULTATIONS[id]).map(([person,position])=>
       '<li><strong>'+escape(PEOPLE[person].name)+'</strong> · '+escape(position.place)+
-      (heardIn(id).includes(person)?'<br>'+escape(position.note):' · Visit to hear their position')+'</li>').join('');
+      (heardIn(id).includes(person)?'<br>'+escape(position.note):' · Talk to this person')+'</li>').join('');
 
     const side=progress.sides[id]?'<p class="good-text">'+escape(project.side.title)+' completed.</p>':'';
     return '<details><summary>'+escape(project.title)+' <small>· '+escape(byRegion[id].name)+'</small></summary>'+
@@ -1346,7 +1359,7 @@ function renderJournal() {
   });
   const heading=inGame()?'<p>'+count+' of 6 regional tests on record. '+(count===6?'The storm response station is ready.':'You can work on districts in any order.')+'</p>':'<p>Observations and results from Greenhaven.</p>';
   setPanel('journal','Field Journal',heading+'<div class="panel-list archive">'+items.join('')+'</div><div class="panel-actions">'+
-    (count===6&&inGame()?button('Track response station','track-finale',{style:'primary',glyph:'pin'}):'')+button('Eco Encyclopedia','encyclopedia',{glyph:'book'})+'</div>',{wide:true,kicker:'Expedition log'});
+    (count===6&&inGame()?button('Track response station','track-finale',{style:'primary',glyph:'pin'}):'')+button('Eco Encyclopedia','encyclopedia',{glyph:'book'})+'</div>',{wide:true,kicker:'Game journal'});
 }
 function renderEncyclopedia() {
   const html=ENCYCLOPEDIA.map((entry,index)=>'<details><summary>'+escape(entry.title)+'</summary><p>'+escape(entry.body)+'</p>'+
@@ -1367,7 +1380,7 @@ function showEnding() {
 }
 
 async function showRanked() {
-  setPanel('ranked','Ranked Play','<p>Checking the expedition service…</p><div class="panel-actions">'+button('Leaderboards','boards',{glyph:'award'})+'</div>');
+  setPanel('ranked','Ranked Play','<p>Checking ranked play…</p><div class="panel-actions">'+button('Leaderboards','boards',{glyph:'award'})+'</div>');
   try {session=await ranked.status();}
   catch(error) {
     if(panel==='ranked') setPanel('ranked','Ranked Play','<p class="error">'+escape(error.message)+'</p>');
@@ -1379,11 +1392,11 @@ async function showRanked() {
 function renderRanked() {
   if(session?.username) {
     const run=session.run;
-    setPanel('ranked','Ranked Play','<p>Signed in as <strong>'+escape(session.username)+'</strong>. Ranked time counts from the start of your expedition, including travel and time away.</p>'+
-      '<div class="panel-actions">'+button(run?(run.ending?'View completed expedition':'Resume expedition'):'Start ranked expedition','rank-start',{style:'primary',glyph:'play'})+
-      (run?button('New ranked expedition','rank-new'):'')+button('Leaderboards','boards',{glyph:'award'})+button('Sign out','rank-logout')+'</div><p class="error" id="rank-error" aria-live="polite"></p>');
+    setPanel('ranked','Ranked Play','<p>Signed in as <strong>'+escape(session.username)+'</strong>. Ranked time starts when you begin and includes time away.</p>'+
+      '<div class="panel-actions">'+button(run?(run.ending?'View completed game':'Resume game'):'Start ranked game','rank-start',{style:'primary',glyph:'play'})+
+      (run?button('New ranked game','rank-new'):'')+button('Leaderboards','boards',{glyph:'award'})+button('Sign out','rank-logout')+'</div><p class="error" id="rank-error" aria-live="polite"></p>');
   } else {
-    setPanel('ranked','Ranked Play','<p>Compete across Overall, Time and Restoration with a server-timed expedition.</p><form id="rank-form">'+
+    setPanel('ranked','Ranked Play','<p>Compete for the best overall score, fastest time, or highest restoration score.</p><form id="rank-form">'+
       '<label class="form-field">Username<input id="rank-user" type="text" autocomplete="username" required maxlength="24"></label>'+
       '<label class="form-field">Password<input id="rank-pass" type="password" autocomplete="current-password" required maxlength="128"></label>'+
       '<div class="panel-actions"><button class="game-button primary" type="submit" name="operation" value="login">Sign in</button><button class="game-button" type="submit" name="operation" value="register">Create account</button>'+button('Leaderboards','boards',{glyph:'award'})+'</div>'+
@@ -1423,13 +1436,13 @@ function clockDuration(seconds) {
 async function showBoards(board) {
   selectedBoard=board;
   const tabs='<div class="leader-tabs">'+[['overall','Overall'],['time','Time'],['restoration','Restoration']].map(([id,title])=>button(title,'board-'+id,{style:id===board?'small primary':'small'})).join('')+'</div>';
-  setPanel('boards','Global Leaderboards',tabs+'<p>Loading expedition results…</p>',{wide:true,kicker:'Ranked play'});
+  setPanel('boards','Global Leaderboards',tabs+'<p>Loading results…</p>',{wide:true,kicker:'Ranked play'});
   try {
     const data=await ranked.board(board);
     if(panel!=='boards'||board!==selectedBoard) return;
     const rows=data.rows.map((row,index)=>'<tr><td>'+String(index+1)+'</td><td>'+escape(row.username)+'</td><td>'+Number(row.overall).toFixed(2)+'</td><td>'+clockDuration(row.time)+'</td><td>'+row.restoration+' / 400</td></tr>').join('');
     const table='<table class="leader-table"><thead><tr><th scope="col">Rank</th><th scope="col">Guardian</th><th scope="col">Overall</th><th scope="col">Time</th><th scope="col">Restoration</th></tr></thead><tbody>'+rows+'</tbody></table>';
-    setPanel('boards','Global Leaderboards',tabs+(rows?table:'<p>No completed expeditions this season.</p>')+'<div class="panel-actions">'+button('Ranked Play','ranked')+'</div>',{wide:true,kicker:'Ranked play'});
+    setPanel('boards','Global Leaderboards',tabs+(rows?table:'<p>No completed games this season.</p>')+'<div class="panel-actions">'+button('Ranked Play','ranked')+'</div>',{wide:true,kicker:'Ranked play'});
   } catch(error) {
     if(panel==='boards'&&board===selectedBoard)setPanel('boards','Global Leaderboards',tabs+'<p class="error">'+escape(error.message)+'</p>',{wide:true,kicker:'Ranked play'});
   }
@@ -1451,8 +1464,8 @@ stage.addEventListener('click',event => {
   if(action==='rank-start') {beginRanked();return;}
   if(action==='rank-fresh') {beginRanked(true);return;}
   if(action==='rank-new') {
-    setPanel('ranked','Start a new ranked expedition?','<p>Your completed records stay on the leaderboards. An active expedition will be abandoned.</p><div class="panel-actions">'+
-      button('Start new expedition','rank-fresh',{style:'primary'})+button('Back','ranked')+'</div><p class="error" id="rank-error"></p>');
+    setPanel('ranked','Start a new ranked game?','<p>Your completed records stay on the leaderboards. Your current ranked game will end.</p><div class="panel-actions">'+
+      button('Start new game','rank-fresh',{style:'primary'})+button('Back','ranked')+'</div><p class="error" id="rank-error"></p>');
     return;
   }
   if(action==='rank-logout') {

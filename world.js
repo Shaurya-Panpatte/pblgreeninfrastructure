@@ -167,11 +167,11 @@ const landmarksToInspect = [
   ['school-crossing','Nia’s School Crossing','urban',null,440,481,0,'Nia walks here. The rain from the bakery roof floods this crossing.'],
   ['courtyard','Bakery Courtyard','urban','planter',484,537,1,'A garden here can hold rain. Teo also uses this space when he cannot park by the curb.'],
   ['orchard-gate','Ada’s Orchard Gate','forest','fence',687,358,1,'Ada needs the gate open for her apple cart.'],
-  ['brook-watch','Brook Watch','forest','sign',552,252,1,'Iona watches for deer by the stream.'],
-  ['deer-start','Deer start here','forest','sign',590,246,1,'Follow the dotted arrows down to the tunnel. Plant trees at both upper gaps.'],
-  ['deer-exit','Deer leave here','forest','sign',623,385,1,'Deer come out of the tunnel here. Plant trees at both lower gaps to lead them back to the woods.'],
+  ['brook-watch','Stream Watch','forest','sign',552,252,1,'Iona watches for deer by the stream.'],
+  ['deer-start','Deer start here','forest','sign',590,246,1,'Follow Show steps to plant trees on the chosen route to the tunnel.'],
+  ['deer-exit','Deer leave here','forest','sign',623,385,1,'Deer come out here. Plant trees on the chosen route to the woods.'],
   ['ferry-steps','Jules’s Ferry Steps','river','sign',853,549,1,'Clean water comes from the spring. Heavy rain can still flood the ferry steps.'],
-  ['fry-nursery','Fry Nursery','river','reed',892,416,0,'Young fish hide in this quiet pool. Remy checks on them each day.'],
+  ['fry-nursery','Young Fish Pool','river','reed',892,416,0,'Young fish hide in this quiet pool. Remy checks on them each day.'],
   ['community-well','Community Well','dry','well',1067,430,0,'People fetch water here when the home tank runs dry.'],
   ['plant-nursery','Sam’s Nursery','dry','greenhouse',1199,355,1,'This tank waters the young trees that will shade the streets.'],
   ['harbor-stall','Harbor Fish Stall','coast','cabin',1186,686,2,'Ferry passengers walk past Bea’s stall on the way to the market.'],
@@ -1298,7 +1298,7 @@ function showAgreementOnSite(ctx,state,camera) {
   }
   if(agree.forest && onCamera(618,326,camera)) {
     const brook=agree.forest==='brook';
-    for(const [x,y] of brook?[[598,259],[609,280],[616,355],[603,372]]:[[639,268],[655,296],[670,343],[685,361]]) {
+    for(const [x,y] of brook?[[598,263],[611,281],[611,349],[581,361]]:[[637,270],[611,281],[611,349],[602,369]]) {
       rect(ctx,x,y-5,1,6,'#755643');
       rect(ctx,x+1,y-5,4,2,brook?'#82b4aa':'#d1ae71');
     }
@@ -1367,16 +1367,26 @@ function ferryActor(state, time) {
 
 function deerActor(state, time) {
   const result = state.results?.forest;
-  const crossing = visualGrade(result) >= .7;
+  const crossing = result?.deerCrossed ?? (visualGrade(result) >= .7);
   const cycle = time % 8300;
   const tested = testProgress(state, 'forest');
-  const northReady = state.plans?.forest?.['forest-1'] && state.plans?.forest?.['forest-2'];
+  const northReady = (state.plans?.forest?.['forest-1'] || state.plans?.forest?.['forest-7']) && state.plans?.forest?.['forest-2'];
   const turn = result ? (northReady ? 304 : 280) : 290;
   const y = tested === null
     ? crossing ? 266 + cycle / 68 : 262 + (turn - 262) * (1 - Math.abs(cycle / 4150 - 1))
     : crossing ? 261 + tested * 125 : 262 + (turn - 262) * (1 - Math.abs(tested * 2 - 1));
   if (y >= 306 && y <= 345) return null;
-  const x = 600 + Math.round(Math.sin(y / 14) * 5);
+  const willow = Boolean(state.plans?.forest?.['forest-7']);
+  const cart = Boolean(state.plans?.forest?.['forest-6']);
+  // The deer use the tunnel for both plans, but approach and leave by different trees.
+  const route = [[261,willow?637:598],[281,611],[306,606],[345,606],[349,611],[369,cart?581:602],[386,cart?575:603]];
+  let x = route[0][1];
+  for (let i=1;i<route.length;i++) {
+    const [y0,x0]=route[i-1], [y1,x1]=route[i];
+    if (y>=y0) x=x0+(x1-x0)*Math.min(1,(y-y0)/(y1-y0));
+    if (y<y1) break;
+  }
+  x=Math.round(x);
   return { x, y, kind: 'deer', crossing };
 }
 

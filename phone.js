@@ -1,9 +1,9 @@
 const APPS = {
   messages: { name: 'Messages', color: 'lime', icon: 'messages' },
   taxi: { name: 'Taxi', color: 'ochre', icon: 'taxi' },
-  atlas: { name: 'Atlas', color: 'sea', icon: 'atlas' },
+  atlas: { name: 'Map', color: 'sea', icon: 'atlas' },
   journal: { name: 'Journal', color: 'sand', icon: 'journal' },
-  pack: { name: 'Pack', color: 'clay', icon: 'pack' },
+  pack: { name: 'Supplies', color: 'clay', icon: 'pack' },
   camera: { name: 'Camera', color: 'iris', icon: 'camera' }
 };
 
@@ -89,9 +89,9 @@ function homeWallpaper() {
 }
 
 const taxiLabels = {
-  requested: 'Cab dispatched', calling: 'Cab dispatched', enroute: 'On its way', pickup: 'Meet at the pickup point',
+  requested: 'Taxi on its way', calling: 'Taxi on its way', enroute: 'On its way', pickup: 'Meet at the pickup point',
   approach: 'Coming to pick you up', arriving: 'Cab approaching', waiting: 'Cab ready to board',
-  boarding: 'Ready to board', driving: 'On the road', riding: 'On the road', arrived: 'You’ve arrived', complete: 'Ride complete',
+  boarding: 'Ready to board', driving: 'On the road', riding: 'On the road', arrived: 'You have arrived', complete: 'Ride complete',
   cancelled: 'Ride cancelled'
 };
 const inactiveTaxi = new Set(['idle', 'arrived', 'complete', 'done', 'cancelled', 'canceled', 'failed']);
@@ -100,10 +100,10 @@ export function mountPhone(host, callbacks) {
   if (!host) throw new Error('A phone mount element is required.');
   host.innerHTML = `
     <div class="gh-phone-anchor">
-    <section class="gh-phone" aria-label="FieldLink phone">
+    <section class="gh-phone" aria-label="Phone">
       <button class="gh-phone-peek" type="button" data-phone-action="toggle" aria-label="Open phone" aria-expanded="false">
         <span class="gh-phone-hardware-top" aria-hidden="true"><i></i><b></b><i></i></span>
-        <span class="gh-phone-brand"><strong>FIELD<span>LINK</span></strong><small>GREENHAVEN</small></span>
+        <span class="gh-phone-brand"><strong>PHONE</strong><small>GREENHAVEN</small></span>
         <span class="gh-phone-peek-hint"><span class="gh-phone-peek-dot" hidden></span><kbd>P</kbd><i aria-hidden="true"></i></span>
       </button>
       <div class="gh-phone-body" inert>
@@ -205,7 +205,7 @@ export function mountPhone(host, callbacks) {
     const routeDetail = [pickup && `Pickup · ${pickup}`, stop && `Drop-off · ${stop}`].filter(Boolean).join(' · ');
     const description = taxiMessage || (active ? routeDetail || 'Follow the cab’s progress on the map.' : 'Choose a stop or tap the map.');
     return `<div class="gh-phone-page">
-      ${appHeader('taxi', 'Greenhaven dispatch')}
+      ${appHeader('taxi', 'Book a taxi')}
       <div class="gh-phone-scroll gh-phone-map-page">
         ${map('taxi')}
         <div class="gh-phone-taxi-info" aria-live="polite"><strong>${html(active ? status || 'Island taxi' : destinationName || status || 'Where to?')}</strong><p>${html(description)}</p></div>
@@ -244,8 +244,8 @@ export function mountPhone(host, callbacks) {
   function renderPack() {
     const items = (model.inventory || []).filter(item => item.quantity == null || item.quantity > 0);
     return `<div class="gh-phone-page">
-      ${appHeader('pack', items.length ? `${items.length} item type${items.length === 1 ? '' : 's'} carried` : 'Your field equipment')}
-      <div class="gh-phone-scroll gh-phone-card-list">${items.map(item => `<article class="gh-phone-card gh-phone-inventory-card"><span class="gh-phone-icon gh-phone-tone-sand">${icon(item.icon || 'pack')}</span><div><strong>${html(item.name)}${item.quantity == null ? '' : ` × ${html(item.quantity)}`}</strong>${item.description ? `<p>${html(item.description)}</p>` : ''}</div></article>`).join('') || '<p class="gh-phone-empty">Your pack is empty. Talk to a resident about local supplies.</p>'}</div>
+      ${appHeader('pack', items.length ? `${items.length} item type${items.length === 1 ? '' : 's'} carried` : 'Your supplies')}
+      <div class="gh-phone-scroll gh-phone-card-list">${items.map(item => `<article class="gh-phone-card gh-phone-inventory-card"><span class="gh-phone-icon gh-phone-tone-sand">${icon(item.icon || 'pack')}</span><div><strong>${html(item.name)}${item.quantity == null ? '' : ` × ${html(item.quantity)}`}</strong>${item.description ? `<p>${html(item.description)}</p>` : ''}</div></article>`).join('') || '<p class="gh-phone-empty">No supplies yet. Talk to someone in the district.</p>'}</div>
     </div>`;
   }
 
@@ -496,7 +496,7 @@ export function mountPhone(host, callbacks) {
           const result = await callbacks.callTaxi(destination);
           taxiMessage = typeof result === 'string' ? result : result?.message || '';
         } catch {
-          taxiMessage = 'Dispatch is unavailable. Try again in a moment.';
+          taxiMessage = 'Taxi is unavailable. Try again.';
         }
         refresh();
         break;
