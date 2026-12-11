@@ -23,6 +23,14 @@ On Windows, extract the game files into your project folder, open that folder in
 
 A promise and a real test are saved for the rest of the expedition. The test scores the quality of your work and applies the agreement’s benefits and drawbacks to specific restoration metrics. Optional follow-up jobs can help offset those trade-offs. Failed tests still count toward unlocking the finale.
 
+## Deploy on Render
+
+[Deploy to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FShaurya-Panpatte%2Fpblgreeninfrastructure)
+
+Connect the repository in Render and deploy the Blueprint. Open the service's HTTPS URL after the deploy finishes. The free web service can take a moment to wake after inactivity.
+
+Guest saves live in each player's browser. On the free service, Render can clear the SQLite database when the service restarts, sleeps, or redeploys. For durable ranked accounts and leaderboards, use a paid Render web service with a persistent disk mounted at `/var/data` and set `ECO_DB=/var/data/ranked.sqlite`.
+
 ## Host ranked play
 
 Run the same Node server behind an HTTPS reverse proxy. Set `ECO_DB` to a SQLite file inside a persistent, writable directory. SQLite uses write-ahead logging, so persist the directory with its companion files.
