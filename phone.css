@@ -5,7 +5,7 @@
   --gh-phone-paper-light: #fff6dd;
   --gh-phone-ochre: #f2bc73;
   --gh-phone-mono: 'IBM Plex Mono', 'Courier New', monospace;
-  --gh-phone-title: 'Pixelify Sans', 'Trebuchet MS', sans-serif;
+  --gh-phone-title: 'Jersey 10', 'DM Sans', sans-serif;
   --gh-phone-font: 'IBM Plex Mono', 'Courier New', monospace;
   position: absolute;
   z-index: 9;
@@ -238,3 +238,5 @@
   .gh-phone, .gh-phone-camera-flash::after { transition: none; animation: none; }
   .gh-phone-camera-flash::after { display: none; }
 }
+
+.gh-phone-clock{font-family:var(--ui,system-ui,sans-serif);font-variant-numeric:tabular-nums}

@@ -1,7 +1,14 @@
 const step = (id, value, text) => ({id,value,text});
 
-const forest = [
+const forestDirect = [
   step('forest-1','native','Plant a young tree at the Far Gap Above Road.'),
+  step('forest-2','native','Plant a young tree at the Tunnel Entrance.'),
+  step('forest-4','native','Plant a young tree at the Tunnel Exit.'),
+  step('forest-6','native','Plant a young tree in Ada’s cart lane.'),
+];
+
+const forestWillow = [
+  step('forest-7','native','Plant a young tree at Willow route.'),
   step('forest-2','native','Plant a young tree at the Tunnel Entrance.'),
   step('forest-4','native','Plant a young tree at the Tunnel Exit.'),
   step('forest-5','native','Plant a young tree at the Far Gap Below Road.'),
@@ -37,9 +44,9 @@ export function projectGuide(region, agreement) {
     case 'forest':
       return {
         goal:'Help the deer cross under the road.',
-        tip:'Follow the dotted arrows. Deer start above the road, go through the tunnel and come out below.',
-        steps:forest,
-        caution:'Use four trees. Leave the bare rock and cart lane clear.',
+        tip:'Deer start above the road and cross through the tunnel. Plant trees on both sides so they can hide.',
+        steps:agreement==='brook'?forestDirect:forestWillow,
+        caution:agreement==='brook'?'Use four trees. This plan blocks Ada’s cart lane.':'Use four trees. Keep Ada’s cart lane and the bare rock clear.',
       };
     case 'river':
       return {

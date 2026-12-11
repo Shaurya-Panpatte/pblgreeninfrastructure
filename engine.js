@@ -22,8 +22,8 @@ export const WORK = {
   'forest-3':sapling('Bare rock','The ground is too rocky for a good planting spot.'),
   'forest-4':sapling('Tunnel Exit','Deer come out here. Plant a tree near the exit.'),
   'forest-5':sapling('Far Gap Below Road','A tree here leads the deer back to the woods.'),
-  'forest-6':sapling('Cart lane','Ada needs this lane for her cart. Keep it clear.'),
-  'forest-7':sapling('Willow shortcut','The willow gives shelter. This spot can replace one farther gap.'),
+  'forest-6':sapling('Cart lane','Plant here only if you chose the tunnel and cart lane plan. A tree blocks Ada’s cart.'),
+  'forest-7':sapling('Willow route','The willow gives deer shelter. Plant here instead of the far gap above the road if you chose the willow route.'),
   'river-1':placement('Muddy Water Gate','Send the muddy rain through the reeds or split it between two paths.', [['reeds','Send to the reeds'],['main','Send to the main river'],['split','Split the flow']]),
   'river-2':placement('Clean Spring Gate','The ferry needs this clean water.', [['landing','Send to the ferry'],['basin','Send to the reeds'],['closed','Close the gate']]),
   'river-3':placement('Extra Water Gate','Open the high channel so extra rain can flow out.', [['spillway','Open the high channel'],['bank','Open toward the low bank'],['closed','Close the gate']]),
@@ -89,13 +89,18 @@ function evaluateField(region, plan, choice) {
   const is = (index, value) => plan[region + '-' + index] === value;
   const contains = (index) => Boolean(plan[region + '-' + index]);
   if (region === 'forest') {
-    const north = is(1,'native') && is(2,'native');
-    const south = is(4,'native') && is(5,'native');
-    const connected = (north && south) || (north && is(7,'native') && (is(4,'native') || is(5,'native'))) || (south && is(7,'native') && (is(1,'native') || is(2,'native')));
-    const cart = is(6,'native');
-    if (connected && !cart) return {quality:1,detail:'The deer used the trees for cover and crossed through the tunnel.'};
-    if (north || south || is(7,'native')) return {quality:.57,detail:cart ? 'The deer came closer. Plants blocked the cart lane.' : 'The deer reached the tunnel, then turned back at an open gap.'};
-    return {quality:.22,detail:'The deer stopped at bare ground. Plant trees at the gaps above and below the tunnel.'};
+    const cartBlocked = is(6,'native');
+    const direct = is(1,'native') && is(2,'native') && is(4,'native') && cartBlocked;
+    const willow = is(7,'native') && is(2,'native') && is(4,'native') && is(5,'native');
+    const oldRoute = is(1,'native') && is(2,'native') && is(4,'native') && is(5,'native');
+    if (direct || willow || oldRoute) {
+      const keptPlan = choice === 'brook' ? direct : willow;
+      return {quality:keptPlan ? 1 : .82, deerCrossed:true, cartBlocked,
+        detail:'The deer crossed safely through the tunnel. '+(cartBlocked ? 'Trees block Ada’s cart lane. She must take a longer route.' : 'Ada can still use her cart lane.')+(keptPlan ? '' : ' You did not follow the plan you chose.')};
+    }
+    const nearTunnel = is(2,'native') || is(4,'native');
+    return {quality:nearTunnel ? .57 : .22,deerCrossed:false,cartBlocked,
+      detail:(nearTunnel ? 'The deer reached the tunnel but turned back at an open gap.' : 'The deer stopped before the tunnel. Add trees on both sides.')+(cartBlocked ? ' Ada’s cart lane is blocked.' : ' Ada can still use her cart lane.')};
   }
   if (region === 'river') {
     const reed = is(1,'reeds') || is(1,'split');
@@ -105,7 +110,7 @@ function evaluateField(region, plan, choice) {
       const keptPromise = is(1, choice === 'spillway' ? 'split' : 'reeds');
       return keptPromise
         ? {quality:1,detail:'Muddy rain slowed in the reeds. Clean water reached the ferry, and extra rain flowed out the high channel.'}
-        : {quality:.82,detail:'The ferry got clean water, but the Muddy Water Gate used a route you hadn’t agreed to.'};
+        : {quality:.82,detail:'The ferry got clean water, but the Muddy Water Gate used a route you had not agreed to.'};
     }
     if ([reed,spring,spill].filter(Boolean).length >= 2) return {quality:.59,detail:!spring ? 'The reeds slowed the rain, but the ferry lost its clean spring water.' : !reed ? 'Clean water reached the ferry. Most of the muddy rain went past the reeds.' : 'The reeds caught mud, but extra rain spilled over the bank.'};
     return {quality:.22,detail:'Muddy rain took the wrong path. Check all three gates.'};
@@ -114,8 +119,8 @@ function evaluateField(region, plan, choice) {
     const matches = [is(1,'elbow'),is(2,'straight'),is(3,'tee'),is(4,'elbow'),is(5,'straight')];
     const count = matches.filter(Boolean).length;
     if (count === 5) return {quality:1,detail:choice === 'nursery' ? 'The plant tank filled first, then the homes got water. Extra rain reached the gravel.' : 'The home tank filled first, then the plant tank. Extra rain reached the gravel.'};
-    if (count >= 3) return {quality:.6,detail:!matches[4] ? 'Some rain reached the tanks. Extra water missed the gravel drain.' : 'One pipe didn’t fit. Some rain still reached a tank.'};
-    return {quality:.2,detail:'Rain leaked where pipes didn’t fit. The tanks got little water.'};
+    if (count >= 3) return {quality:.6,detail:!matches[4] ? 'Some rain reached the tanks. Extra water missed the gravel drain.' : 'One pipe did not fit. Some rain still reached a tank.'};
+    return {quality:.2,detail:'Rain leaked where pipes did not fit. The tanks got little water.'};
   }
   if (region === 'coast') {
     const movedLanding = choice === 'dunes';
@@ -137,7 +142,7 @@ function evaluateField(region, plan, choice) {
       : {quality:.86,detail:'The block cooled and the garden caught rain. The job you promised first had to wait.'};
   }
   if ([shade,source,sink].filter(Boolean).length >= 2) return {quality:.58,detail:!shade ? 'The shops stayed drier. The school walk still needs shade.' : 'Children found shade. Rain still reached some shops.'};
-  return {quality:.23,detail:'The new work helped in one spot. The heat and runoff followed their old routes elsewhere.'};
+  return {quality:.23,detail:'The new work helped in one spot. The heat and rain still reached other places.'};
 }
 
 export function applyAction(progress, event) {
@@ -149,26 +154,26 @@ export function applyAction(progress, event) {
   const next = structuredClone(progress);
   let result;
   if (type === 'consult') {
-    if (!project || typeof event.resident !== 'string' || !Object.hasOwn(CONSULTATIONS[region],event.resident)) return fail('That person has no consultation for this district.');
-    if (next.agreements[region]) return fail('This district’s agreement is already recorded.');
+    if (!project || typeof event.resident !== 'string' || !Object.hasOwn(CONSULTATIONS[region],event.resident)) return fail('You cannot discuss this plan with that person.');
+    if (next.agreements[region]) return fail('You have already chosen a plan.');
     const heard = (next.consultations ||= {})[region] ||= [];
     if (!heard.includes(event.resident)) heard.push(event.resident);
   } else if (type === 'promise') {
     if (!project?.agreements.some(({id}) => id === event.choice)) return fail('That agreement is unavailable.');
-    if (next.agreements[region]) return fail('The agreement is already on record.');
+    if (next.agreements[region]) return fail('You have already chosen a plan.');
     if (!Object.keys(CONSULTATIONS[region]).every(resident => next.consultations?.[region]?.includes(resident))) {
-      return fail('Hear each resident’s position before recording an agreement.');
+      return fail('Talk to all three people before choosing a plan.');
     }
     next.agreements[region] = event.choice;
   } else if (type === 'work') {
     if (!next.agreements[region] || next.results[region]) return fail('This work site is closed.');
     const work = typeof event.id === 'string' && event.id.startsWith(region + '-') && WORK[event.id];
     if (!work?.options.some(([value]) => value === event.value)) return fail('That tool cannot be used here.');
-    if (event.id === 'forest-6' && next.agreements.forest === 'orchard' && event.value !== 'none') return fail('The orchard agreement keeps the cart lane open.');
+    if (event.id === 'forest-6' && next.agreements.forest === 'orchard' && event.value !== 'none') return fail('The willow plan keeps Ada’s cart lane open.');
     const plan = next.plans[region] ||= {};
     if (event.value === 'none') delete plan[event.id];
     else plan[event.id] = event.value;
-    if (projectLimits[region] && Object.keys(plan).length > projectLimits[region]) return fail('Supplies are spoken for. Lift an existing placement to free one.');
+    if (projectLimits[region] && Object.keys(plan).length > projectLimits[region]) return fail('You have used all your supplies. Remove one item before placing another.');
   } else if (type === 'roof-plan') {
     if (!next.agreements.urban || next.results.urban) return fail('The roof work is already closed.');
     const {layers,depth,outlet} = event.plan || {};
@@ -178,7 +183,7 @@ export function applyAction(progress, event) {
         ![null,'garden','curb','crossing'].includes(outlet)) return fail('The roof plan includes an unavailable part.');
     next.plans.urban = {layers,depth,outlet};
   } else if (type === 'test') {
-    if (!project || !next.agreements[region] || next.results[region]) return fail('A real test can run once, after an agreement.');
+    if (!project || !next.agreements[region] || next.results[region]) return fail('Choose a plan first. You can only run the test once.');
     const plan = next.plans[region] || {};
     if (region === 'urban' ? !plan.layers?.length : !Object.keys(plan).length) return fail('Do at least one job before running the test.');
     const balance = region === 'urban' ? evaluateRoof(plan,next.agreements.urban) : evaluateField(region,plan,next.agreements[region]);
