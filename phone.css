@@ -5,7 +5,7 @@
   --gh-phone-paper-light: #fff6dd;
   --gh-phone-ochre: #f2bc73;
   --gh-phone-mono: 'IBM Plex Mono', 'Courier New', monospace;
-  --gh-phone-title: 'Jersey 10', 'DM Sans', sans-serif;
+  --gh-phone-title: var(--pixel);
   --gh-phone-font: 'IBM Plex Mono', 'Courier New', monospace;
   position: absolute;
   z-index: 9;
@@ -109,7 +109,7 @@
 .gh-phone-home > * { position: relative; }
 .gh-phone-home-title { padding: 20px 15px 13px; text-shadow: 0 2px #233c32; }
 .gh-phone-home-title p { margin: 0 0 4px; font: 700 10px var(--gh-phone-mono); letter-spacing: .16em; color: #e7d08f; }
-.gh-phone-home-title h2 { margin: 0 0 4px; color: #fff1c1; font: bold clamp(31px, 5vw, 39px)/1.03 var(--gh-phone-title); letter-spacing: -.04em; }
+.gh-phone-home-title h2 { margin: 0 0 4px; color: #fff1c1; font: 400 clamp(20px, 4vw, 28px)/1.15 var(--gh-phone-title); letter-spacing: var(--pixel-spacing); }
 .gh-phone-home-title div { color: #f1e5b9; font-size: 11px; }
 .gh-phone-app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 19px 4px; padding: 12px 8px 14px; }
 .gh-phone-app { display: grid; justify-items: center; align-content: start; gap: 7px; min-width: 0; min-height: 64px; padding: 0; border: 0; background: none; color: #fff2cd; font: 700 11px var(--gh-phone-mono); text-shadow: 1px 1px #203c32; }
@@ -129,7 +129,7 @@
 .gh-phone-app-header, .gh-phone-thread-header { display: flex; flex: none; align-items: center; gap: 9px; padding: 10px 11px 9px; border-bottom: 1px solid #b6b28d; background: #e3dabb; }
 .gh-phone-app-header .gh-phone-icon { width: 34px; height: 34px; border-radius: 6px; }
 .gh-phone-app-header .gh-phone-pixel-icon { width: 23px; height: 23px; }
-.gh-phone-app-header h2, .gh-phone-thread-header h2 { margin: 0; color: var(--gh-phone-ink); font: bold 25px/.94 var(--gh-phone-title); }
+.gh-phone-app-header h2, .gh-phone-thread-header h2 { margin: 0; color: var(--gh-phone-ink); font: 400 19px/1.15 var(--gh-phone-title); letter-spacing: var(--pixel-spacing); }
 .gh-phone-app-header p, .gh-phone-thread-header p { margin: 4px 0 0; color: #4d6150; font-size: 10px; line-height: 1.22; }
 .gh-phone-scroll, .gh-phone-chat { min-height: 0; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #a9a984 transparent; }
 .gh-phone-list-row { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 50px; padding: 6px 10px; border: 0; border-bottom: 1px solid #d8cfad; background: transparent; color: var(--gh-phone-ink); text-align: left; }
@@ -226,7 +226,7 @@
 @media (max-height: 470px) {
   .gh-phone-anchor { height: calc(100% - 4px); }
   .gh-phone-home-title { padding: 9px 13px 5px; }
-  .gh-phone-home-title h2 { font-size: 28px; }
+  .gh-phone-home-title h2 { font-size: 22px; }
   .gh-phone-app-grid { padding-top: 5px; gap: 8px 3px; }
   .gh-phone-app .gh-phone-icon { width: 37px; height: 37px; }
   .gh-phone-app { min-height: 48px; gap: 3px; }

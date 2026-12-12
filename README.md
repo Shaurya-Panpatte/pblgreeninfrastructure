@@ -52,4 +52,4 @@ Restoration adds Biodiversity, Water Quality, Air Quality and Climate Resilience
 - Chromium checks covered the dialogue typewriter with reduced motion enabled, Urban City’s three consultations, the courtyard roof test and restoring the outcome after reload. The phone opened on 320px and 390px touch viewports.
 - Two ranked API expeditions with excellent projects recorded 400 and 392 restoration respectively. The server rejected a commitment made before consultation, an unrelated resident and a duplicate submission. All three boards received their entries.
 
-DM Sans and Pixelify Sans are bundled under their SIL Open Font Licenses. License texts are in `assets/`.
+The game uses DM Sans and Silkscreen, bundled under their SIL Open Font Licenses. License texts are in `assets/`.

@@ -1319,7 +1319,7 @@ function openPanel(id) {
         '<div class="panel-actions">'+button('Island overview','intro',{glyph:'map'})+button('Close','close',{style:'primary'})+'</div>',{wide:true});
       break;
     case 'credits':
-      setPanel(id,'Credits','<p><strong>Eco Quest · The Green Frontier</strong></p><p>The island, game sprites, writing and synthesized music were created for this remake. The title illustration was generated for Greenhaven.</p><p>DM Sans and Jersey 10 are distributed under the SIL Open Font License.</p><p>Based on the Greenhaven campaign and design brief.</p>');
+      setPanel(id,'Credits','<p><strong>Eco Quest · The Green Frontier</strong></p><p>The island, game sprites, writing and synthesized music were created for this remake. The title illustration was generated for Greenhaven.</p><p>DM Sans and Silkscreen are distributed under the SIL Open Font License.</p><p>Based on the Greenhaven campaign and design brief.</p>');
       break;
     case 'journal': renderJournal();break;
     case 'encyclopedia': renderEncyclopedia();break;

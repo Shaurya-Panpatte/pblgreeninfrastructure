@@ -54,13 +54,13 @@
 .project-window .project-place {
   margin-bottom: 3px;
   color: #dbc98e;
-  font: 650 clamp(12px, 1.4vw, 16px)/1.1 var(--pixel, monospace);
+  font: 400 clamp(12px, 1.4vw, 16px)/1.1 var(--pixel, monospace);
   letter-spacing: .06em;
 }
 
 .project-window h2 {
-  font: 700 clamp(23px, 4.3vw, 39px)/.99 var(--pixel, monospace);
-  letter-spacing: -.025em;
+  font: 400 clamp(20px, 3.9vw, 32px)/1.15 var(--pixel, monospace);
+  letter-spacing: var(--pixel-spacing);
 }
 
 .project-window .project-goal {
@@ -103,7 +103,7 @@
   border-color: #b4b88c;
   color: #f9eece;
   background: #496851;
-  font: 700 20px/1 var(--pixel, monospace);
+  font: 400 20px/1 var(--pixel, monospace);
 }
 
 .project-window .project-close:hover:not(:disabled) { color: #304d3c; }
@@ -170,7 +170,7 @@
   align-items: baseline;
   gap: 8px;
 }
-.project-work-title h3 { font: 700 20px/1.05 var(--pixel, monospace); }
+.project-work-title h3 { font: 400 17px/1.15 var(--pixel, monospace); }
 .project-work-title > span { color: #5f6f50; font-size: 11px; }
 .project-stack, .project-materials, .project-crew-list { display: grid; gap: 4px; }
 .project-stack { margin-bottom: 11px; }
@@ -197,7 +197,7 @@
   margin: -3px 1px -3px -6px;
   background: #ded4ab;
   color: #4d6244;
-  font: 700 13px/1 var(--pixel, monospace);
+  font: 400 13px/1 var(--pixel, monospace);
 }
 .project-slot-empty { color: #665f52; font-weight: 450; }
 .material-swatch {
@@ -268,7 +268,7 @@
   border-color: #375343;
   box-shadow: 1px 2px 0 #203a3bbb;
   background: #f6edcd;
-  font: 700 13px/1 var(--pixel, monospace);
+  font: 400 13px/1 var(--pixel, monospace);
   pointer-events: auto;
 }
 .project-map-pins button:active:not(:disabled) { transform: none; }
@@ -296,7 +296,7 @@
   width: 24px;
   height: 24px;
   background: #ddd1a6;
-  font: 700 15px/1 var(--pixel, monospace);
+  font: 400 15px/1 var(--pixel, monospace);
 }
 .project-crew[aria-pressed="true"] .project-crew-token { background: #91a65f; }
 
@@ -346,3 +346,5 @@
   font-size: .8rem;
   line-height: 1.35;
 }
+
+.project-work-title h3 { letter-spacing: var(--pixel-spacing); }
