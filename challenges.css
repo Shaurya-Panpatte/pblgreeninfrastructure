@@ -337,3 +337,12 @@
 @media (prefers-reduced-motion: reduce) {
   .project-stack .project-slot.is-fitted { animation: none; }
 }
+
+#soil-help,
+.project-outlet-help,
+.project-roof .project-workbench > p:not(.project-hint) {
+  margin: 6px 0;
+  color: var(--project-ink);
+  font-size: .8rem;
+  line-height: 1.35;
+}

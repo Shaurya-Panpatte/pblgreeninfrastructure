@@ -1,14 +1,14 @@
 const LAYERS = {
-  membrane: {name: "Waterproof sheet", kind: "Keeps rain out of the building", color: "#6a8d97"},
-  mat: {name: "Drain mat", kind: "Lets rain reach the drain", color: "#a98362"},
-  soil: {name: "Soil", kind: "Gives the plants soil to grow in", color: "#ab6948"},
-  plants: {name: "Roof plants", kind: "Soak up some rain", color: "#83a65b"}
+  membrane: {name: "Waterproof sheet", kind: "Stops water from leaking into the bakery", color: "#6a8d97"},
+  mat: {name: "Drain mat", kind: "Carries extra water to the drain", color: "#a98362"},
+  soil: {name: "Soil", kind: "Holds rain and gives roots room to grow", color: "#ab6948"},
+  plants: {name: "Roof plants", kind: "Help hold and slow rain", color: "#83a65b"}
 };
 
 const OUTLETS = {
-  garden: {label: "Courtyard garden", description: "Sends rain to the garden behind the bakery."},
-  curb: {label: "Curb channel", description: "Sends rain to plants by the street."},
-  crossing: {label: "Street drain", description: "Lets rain out by the crossing."}
+  garden: {label: "Courtyard Garden", description: "Sends rain to the garden behind Teo’s Bakery. It holds more rain. Teo unloads flour in the back alley."},
+  curb: {label: "Curb Channel", description: "Sends rain to plants by the street. Teo keeps his delivery spot, but the channel holds less rain."},
+  crossing: {label: "Crossing Drain", description: "Sends rain to Nia’s School Crossing, where it can cover the path."}
 };
 
 const STACK = Object.keys(LAYERS);
@@ -50,9 +50,13 @@ export function evaluateRoof(rawPlan = {}, agreement = {}) {
   else if (!depthWorks) detail = plan.depth < 12
     ? "The soil was too shallow to hold enough rain."
     : "The wet soil was too deep and heavy for the roof.";
-  if (!safeOutlet) detail += " Rain reached the crossing.";
-  else if (!keptPromise) detail += " Rain stayed off the crossing but went to the wrong drain.";
-  else detail += " The drain kept rain away from the crossing.";
+  if (!safeOutlet) detail += " Rain still reached Nia’s School Crossing.";
+  else {
+    detail += plan.outlet === "garden"
+      ? " The Courtyard Garden held the water from the drain. Teo will unload flour in the back alley."
+      : " The Curb Channel took the water away from the crossing. Teo kept his front delivery spot.";
+    if (!keptPromise) detail += " This is a different drain from the one you chose with the residents.";
+  }
   return {quality, detail, hasSeal, drains, rooted, depthWorks, safeOutlet, keptPromise};
 }
 
@@ -71,13 +75,20 @@ export function evaluateFinale(rawPlan = {}, results = {}) {
     return {id, quality: round(clamp(local + (protectedSite ? .24 : 0))), protected: protectedSite};
   });
   const quality = round(impacts.reduce((sum, site) => sum + site.quality, 0) / impacts.length);
-  const worst = [...impacts].sort((a, b) => a.quality - b.quality)[0];
-  const detail = quality >= .9
-    ? "The island’s roads stayed open through the storm."
-    : quality >= .55
-      ? `Most routes held, but ${REGION_NAMES[worst.id]} needed help clearing water and debris.`
-      : `The storm caused damage. People met at ${REGION_NAMES[worst.id]} to plan repairs.`;
-  return {quality, detail, impacts};
+  return {quality, detail:stormSummary(impacts), impacts};
+}
+
+export function stormSummary(impacts) {
+  const names = sites => sites.map(({id}) => REGION_NAMES[id]).join(", ");
+  const repairs = impacts.filter(site => site.quality < .54);
+  const flooding = impacts.filter(site => site.quality >= .54 && site.quality < .82);
+  if (!repairs.length && !flooding.length) return "All six district projects held through the storm.";
+  const held = impacts.filter(site => site.quality >= .82);
+  return [
+    held.length ? names(held)+" held through the storm." : "",
+    flooding.length ? "Flooding in some spots in "+names(flooding)+"." : "",
+    repairs.length ? "Repairs are still needed in "+names(repairs)+"." : "",
+  ].filter(Boolean).join(" ");
 }
 
 function rect(ctx, color, x, y, w, h) {
@@ -318,7 +329,7 @@ function testControls(view, {
       view.actions.innerHTML = '<button class="project-quiet" data-project-action="cancel" type="button">Keep planning</button><button class="project-primary" data-project-action="confirm" type="button">Start test</button>';
       view.actions.querySelector('[data-project-action="confirm"]').focus();
     } else if (mode === "saving") {
-      view.note.textContent = "Recording this decision…";
+      view.note.textContent = "Saving your work…";
       view.actions.innerHTML = "";
     } else if (mode === "testing") {
       view.note.textContent = preparing;
@@ -362,7 +373,7 @@ function testControls(view, {
         mode = "armed";
         view.close.disabled = false;
         render();
-        view.note.textContent = "The test could not be recorded. Try committing again.";
+        view.note.textContent = "The game could not save the test. Try starting it again.";
         return;
       }
       mode = "testing";
@@ -404,9 +415,9 @@ export function openRoof(host, {plan: rawPlan, agreement, onChange, onCommit, on
   const promised = OUTLETS[id]?.label || "the agreed outlet";
   const view = shell(host, {
     where: "Urban City · Dr. Flora",
-    title: "Crossing roof workshop",
-    goal: "Keep the school crossing dry. Add four layers and choose where the rain goes.",
-    footer: "You can only run the rain test once.",
+    title: "Roof Workshop",
+    goal: "A pipe moves rain off Teo’s Bakery. Plants and soil hold some rain on the roof and slow the rest before it reaches Nia’s School Crossing.",
+    footer: "Before your one rain test, check the four layers, soil depth, and drain.",
     onClose: () => {
       wipePanel(host);
       onClose?.({committed: false});
@@ -415,14 +426,17 @@ export function openRoof(host, {plan: rawPlan, agreement, onChange, onCommit, on
   });
   view.main.innerHTML = `<div class="project-art">
       <canvas width="400" height="225" aria-label="Cutaway of the roof, building, drain routes and street crossing"></canvas>
-      <div class="project-depth"><label for="roof-depth">Soil depth</label><input id="roof-depth" type="range" min="6" max="24" step="2" value="${plan.depth}"><output for="roof-depth">${plan.depth} cm</output></div>
-      <div class="project-outlets" aria-label="Connect the gutter"></div>
+      <div class="project-depth"><label for="roof-depth">Soil depth</label><input id="roof-depth" aria-describedby="soil-help" type="range" min="6" max="24" step="2" value="${plan.depth}"><output for="roof-depth">${plan.depth} cm</output></div>
+      <p id="soil-help">Use 12–16 cm of soil on this roof. Shallow soil holds less rain. Deep, wet soil is too heavy for this roof.</p>
+      <div class="project-outlets" aria-label="Choose where extra rain goes"></div>
+      <p class="project-outlet-help" aria-live="polite"></p>
     </div>
     <div class="project-workbench">
       <div class="project-work-title"><h3>Roof layers</h3><span>Top ↑</span></div>
       <div class="project-stack" aria-label="Roof slots, arranged from top to bottom"></div>
       <div class="project-work-title"><h3>Materials</h3><span>Click or drag</span></div>
       <div class="project-materials" aria-label="Available roof materials"></div>
+      <p>From bottom to top, the sheet stops leaks, the drain mat lets extra rain flow out, the soil holds water, and the plants help slow it down.</p>
       <p class="project-hint" aria-live="polite"></p>
     </div>`;
   const canvas = view.main.querySelector("canvas");
@@ -433,7 +447,7 @@ export function openRoof(host, {plan: rawPlan, agreement, onChange, onCommit, on
   const hint = view.main.querySelector(".project-hint");
   const input = view.main.querySelector("input");
   const {locked, resetNote} = testControls(view, {
-    label: "Run rain test", confirmText: "Run the test now? This saves your roof as it is.",
+    label: "Run rain test", confirmText: "Run the only rain test? You can still change the layer order, soil depth, or drain before you start.",
     commitBlocker: () => plan.layers.length ? null : "Fit at least one roof layer before testing.",
     savePlan: () => onChange?.({...plan, layers: [...plan.layers]}),
     onCommit, evaluate: () => evaluateRoof(plan, agreement),
@@ -442,11 +456,14 @@ export function openRoof(host, {plan: rawPlan, agreement, onChange, onCommit, on
       onClose?.({committed: true, result});
     },
     onPaint: (result, progress) => paintRoof(ctx, plan, result, progress),
-    sound, testSound: "rain", duration: 4400, preparing: "Rain’s on the roof. Follow the water to the street."
+    sound, testSound: "rain", duration: 4400, preparing: "Rain is falling. Watch where it goes."
   });
   function draw() {
     paintRoof(ctx, plan);
     input.value = plan.depth;
+    view.main.querySelector(".project-outlet-help").textContent = plan.outlet
+      ? OUTLETS[plan.outlet].description
+      : "Pick a drain to see where the extra rain goes and what it means for Teo.";
     input.nextElementSibling.textContent = `${plan.depth} cm`;
     outlets.replaceChildren(...Object.entries(OUTLETS).map(([key, obj]) => {
       const button = document.createElement("button");
@@ -622,7 +639,7 @@ export function openFinale(host, {
     where: "Greenhaven · Island response",
     title: "The Greenhaven Project",
     goal: "Send up to three crews where the island needs help.",
-    footer: "Pick places where your test went poorly.",
+    footer: "Read the district test results before you send crews.",
     onClose: () => {
       wipePanel(host);
       onClose?.({committed: false});
@@ -635,7 +652,7 @@ export function openFinale(host, {
     <div class="project-workbench">
       <div class="project-work-title"><h3>Crew assignments</h3><span class="project-crew-count"></span></div>
       <div class="project-crew-list"></div>
-      <p class="project-hint">Click a place on the map or in the list to send a crew.</p>
+      <p class="project-hint">District tests show where help is needed. Send up to three crews. A crew can clear drains and paths and make small repairs before the storm. A badly damaged site may still need work.</p>
     </div>`;
   const canvas = view.main.querySelector("canvas");
   const ctx = canvas.getContext("2d");
@@ -646,7 +663,7 @@ export function openFinale(host, {
   const {width, height} = canvas;
   const positions = mapPositions(regions, projectPoint, width, height);
   const {locked, resetNote} = testControls(view, {
-    label: "Start the storm", confirmText: "Start the storm with these crews?",
+    label: "Start the storm", confirmText: "Start the storm? You can still move crews to places that need more help.",
     commitBlocker: () => plan.crews.length ? null : "Pick at least one place to send a crew.",
     savePlan: () => onChange?.({crews: [...plan.crews]}),
     onCommit, evaluate: () => evaluateFinale(plan, results),
@@ -674,12 +691,12 @@ export function openFinale(host, {
       const outcome = result?.impacts.find(site => site.id === id);
       const quality = outcome?.quality ?? results[id]?.quality ?? 0;
       const status = quality >= .82 ? outcome ? "Held through the storm" : "Project held"
-        : quality >= .54 ? outcome ? "Flooded in places" : "Needs follow-up"
-          : outcome ? "Repairs needed" : "Vulnerable site";
+        : quality >= .54 ? outcome ? "Flooded in places" : "Needs help"
+          : outcome ? "Repairs needed" : "Needs the most help";
       const name = regions.find(region => region.id === id)?.name || REGION_NAMES[id];
       return `<button class="project-crew" type="button" data-crew="${id}" aria-pressed="${assigned}" ${!assigned && plan.crews.length === 3 ? "disabled" : ""}>
         <span class="project-crew-token" aria-hidden="true">${assigned ? "✓" : "+"}</span>
-        <span><strong>${name}</strong><small>${status}</small></span>
+        <span><strong>${name}</strong><small>${status}${assigned && !outcome ? " · Crew assigned" : ""}</small></span>
       </button>`;
     }).join("");
     pins.innerHTML = STORM_ORDER.map((id, i) => {

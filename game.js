@@ -1,10 +1,10 @@
-import { projectGuide } from './guidance.js';
+import { districtPlaces, projectGuide } from './guidance.js';
 import { AGREEMENT_EFFECTS, CONSULTATIONS, REACTIONS } from './consultations.js';
 import { REGIONS, OBJECTS, SPAWN, WORLD_WIDTH, WORLD_HEIGHT, isWalkable, terrainAt, routePath, drawWorld, drawAtlas, atlasPoint, worldPoint, districtAt, fromOriginalMap, hitsObject, interactionTop, drawInteractionOutline, createTraffic, advanceTraffic, trafficBlocks } from './world.js';
 import { drawCharacter } from './sprites.js';
-import { PEOPLE, PROJECTS, THREADS, ENCYCLOPEDIA, FINALE, ENDINGS } from './content.js';
-import { METRICS, REGION_IDS, WORK, projectLimits, createProgress, applyAction, getStats, computeEnding } from './engine.js';
-import { openRoof, openFinale } from './challenges.js';
+import { PEOPLE, PROJECTS, THREADS, ENCYCLOPEDIA, FINALE, ENDINGS, residentOutcome } from './content.js';
+import { METRICS, REGION_IDS, WORK, projectLimits, createProgress, applyAction, getStats, computeEnding, metroCrewOrder } from './engine.js';
+import { openRoof, openFinale, stormSummary } from './challenges.js';
 import { mountPhone } from './phone.js';
 import { ranked } from './ranked-client.js';
 import { createAudio } from './audio.js';
@@ -126,6 +126,7 @@ const preferFast = () => settings.reduced ? .32 : 1;
 const inGame = () => mode === 'play';
 const halted = () => Boolean(panel || dialogue || workDock || closeProject || visualTest || phone.isOpen());
 const objectPoint = obj => actorPositions[obj.id] || obj;
+const objectLabel = obj => obj.id==='coast-7' && progress.agreements.coast==='dunes' ? 'Old Boat Lane' : obj.label;
 const lookupLead = region => byObject[region === 'metro' && byObject['mayor-metro'] ? 'mayor-metro' : PROJECTS[region]?.lead];
 const personFor = obj => PEOPLE[obj.person || obj.id];
 const heardIn = region => progress.consultations?.[region] || [];
@@ -212,7 +213,7 @@ function updateHud(force=false) {
   if (progress.finale) {
     headline = ENDINGS[computeEnding(progress)].title; desc = 'Game complete. Explore the island or read your journal.';
   } else if (count === 6) {
-    headline = 'Storm over Greenhaven'; desc = 'Go to the Storm Response Station south of Eco Metropolis.';
+    headline = 'Storm over Greenhaven'; desc = 'Go to the Storm Response Station at the south end of Eco Metropolis.';
   } else if (guide) {
     headline = 'Follow '+personFor(guide.actor).name; desc = 'Your guide will wait if you fall behind.';
   } else if (progress.results[regionId]) {
@@ -221,7 +222,7 @@ function updateHud(force=false) {
     headline = projectGuide(regionId,progress.agreements[regionId]).goal;
     desc = fieldTask(regionId).text;
   } else if (regionId==='urban' && !local.seen.mayor && !local.seen.flora) {
-    headline = 'Meet Mayor Green'; desc = 'The mayor is waiting beside the crossing.';
+    headline = 'Meet Mayor Green'; desc = 'Mayor Green is near Nia’s School Crossing.';
   } else {
     const remaining=missingVoices(regionId);
     headline=remaining.length?'Talk to '+PEOPLE[remaining[0]].name:'Return to '+PEOPLE[project.lead].name;
@@ -306,14 +307,18 @@ function fieldTask(region) {
   const plan=progress.plans[region] || {};
   const remaining=instructions.steps.filter(item=>item.value && plan[item.id]!==item.value);
   const limit=projectLimits[region];
-  if (region==='urban') return {object:byObject['site-urban'],text:instructions.tip};
+  if (region==='urban') return {object:byObject['site-urban'],text:'Open the Roof Workshop by Nia’s School Crossing.'};
   if (remaining.length && !(limit && Object.keys(plan).length>=limit)) {
     const next=remaining[0];
     return {object:byObject[next.id],text:next.text};
   }
   const station=byObject['site-'+region];
-  return {object:station,text:remaining.length?
-    'You have used all your supplies. Check Show steps or run the test.':'Return to the '+station.label+' and run the test.'};
+  if (remaining.length) {
+    const changed=Object.keys(plan).find(id=>!instructions.steps.some(step=>step.id===id && step.value===plan[id]));
+    return {object:byObject[changed] || station,
+      text:'All supplies are in use. Open Show steps to check the plan. Remove or replace work at a marked spot to make changes.'};
+  }
+  return {object:station,text:'Return to the '+station.label+' and run the test.'};
 }
 
 function regionalProjectStep() {
@@ -619,20 +624,7 @@ function meet(object,replay=false) {
   const promise=progress.agreements[object.region];
   const reaction=REACTIONS[object.region]?.[promise]?.[key];
   if (result) {
-    let after = person.after?.[result.grade] || project.outcomes[result.grade];
-    if (object.region==='forest') {
-      const cartBlocked=result.cartBlocked ?? (progress.plans.forest?.['forest-6']==='native');
-      const crossed=result.deerCrossed ?? (result.quality>=.7);
-      if (key==='farmer') after=cartBlocked
-        ? (crossed?'The deer crossed safely, but the trees block my cart lane. I am not happy about taking the longer route.':'The deer still cannot cross, and my cart lane is blocked. This plan did not work for me.')
-        : (crossed?'The deer crossed safely, and I can still use my cart lane.':'My cart lane is open, but the deer still need help.');
-      if (key==='woody') after=crossed
-        ? (cartBlocked?'The deer used the tunnel safely. The extra trees helped, but Ada lost her cart lane.':'The deer used the tunnel safely. I would still like more shelter along their route.')
-        : 'The deer still turn back. They need more trees near the tunnel.';
-      if (key==='iona') after=crossed
-        ? (cartBlocked?'The deer made it across, and the new trees give the animals more shelter.':'The deer crossed safely, but the route has less shelter than I wanted.')
-        : 'The deer still cannot reach the woods safely.';
-    }
+    const after = residentOutcome(object.region,key,result,progress);
     say(key,after,() => {
       if (lead && !progress.sides[object.region] && !progress.finale) showDock({title:project.side.title,role:'Extra job',text:project.side.description,
         actions:[{label:'Mark on map',style:'primary',run:() => {setWaypoint(byObject['side-'+object.region]);stopDialogue();}},{label:'Keep exploring',run:stopDialogue}]});
@@ -709,7 +701,7 @@ function showAgreements(object) {
         const response=await doAction({type:'promise',region,choice:agreement.id});
         if (!response) return;
         sound('promise');
-        if (local.waypoint && distance(local.waypoint,object)<32) local.waypoint=null;
+        if (local.waypoint && distance(local.waypoint,object)<32) setWaypoint(null,false);
         say(key,[{speaker:'guardian',text:agreement.reply},agreement.line],()=>showBuildDock(object));
       }},{label:'Compare plans',run:()=>showAgreements(object)}],
     }),
@@ -758,11 +750,6 @@ function useWork(object) {
   const count=Object.keys(progress.plans[region] || {}).length;
   const limit=projectLimits[region];
   const newShore=object.id==='coast-7' && progress.agreements.coast==='dunes';
-  if (object.id==='forest-6' && progress.agreements.forest==='orchard') {
-    showDock({title:work.label,role:'Cart route',text:'The willow plan keeps Ada’s cart lane open. Plant at the marked tree spots instead.',
-      actions:[{label:'Leave the lane clear',run:stopDialogue}]});
-    return;
-  }
   const suggested=projectGuide(region,progress.agreements[region]).steps.find(item=>item.id===object.id)?.value;
   const actions=work.options.filter(([value]) => value!=='none' || progress.plans[region]?.[object.id])
     .map(([value,label]) => ({label,style:value===suggested?'primary':'',run:async () => {
@@ -775,11 +762,12 @@ function useWork(object) {
     carriedTool={from:{x:player.x,y:player.y-12},to:{x:object.x,y:object.y-4},started,planted,tint};
     particles.push({x:object.x,y:object.y-3,started:started+190,color:tint});
     stopDialogue();
-    toast(value==='none'?'Spot cleared.':'Done at '+work.label+'.');
+    toast(value==='none'?'Spot cleared.':'Done at '+objectLabel(object)+'.');
   }}));
   actions.push({label:'Leave this as it is',run:stopDialogue});
   showDock({title:newShore?'Old Boat Lane':work.label,role:limit?count+' of '+limit+' used':activePlanName(object),
-    text:newShore?'The ferry now goes east. You can plant a mangrove in this old boat lane.':work.description,actions});
+    text:(newShore?'The ferry now goes to East Dock. A mangrove can grow in the wet mud here.':work.description)+
+      (region==='metro'?' '+crewOrderText()+' A new or changed job goes to the end of the list.': ''),actions});
 }
 function useSide(object) {
   const project=PROJECTS[object.region];
@@ -800,6 +788,16 @@ function useSide(object) {
     }},{label:'Later',run:stopDialogue},
   ]});
 }
+function crewOrderText() {
+  const order=metroCrewOrder(progress);
+  if (!order.length) return 'No crews sent yet.';
+  return 'Crew order · '+order.map((id,index)=>{
+    const job=progress.plans.metro[id];
+    const label=WORK[id].options.find(([value])=>value===job)[1];
+    return (index+1)+'. '+WORK[id].label+' ('+label+')';
+  }).join(' · ');
+}
+
 function showSiteMenu(object) {
   if (!object) return;
   const {region}=object;
@@ -824,31 +822,47 @@ function showSiteMenu(object) {
   if (region==='urban') {openUrban();return;}
   const total=Object.keys(progress.plans[region]||{}).length;
   const task=fieldTask(region);
-  showDock({title:project.title,role:'Test station',text:total?'Run the test when you are ready.':task.text,actions:[
+  showDock({title:project.title,role:'Test station',text:(total?'Check your work before you run the test.':task.text)+(region==='metro'?' '+crewOrderText():''),actions:[
     total?{label:'Run test',style:'primary',run:()=>confirmField(region)}:
       {label:'Mark next stop',style:'primary',run:()=>{setWaypoint(task.object);stopDialogue();}},
     {label:'Show steps',run:()=>openGuide(region)},
     {label:'Back to the island',run:stopDialogue},
   ]});
 }
-function gradeLabel(grade) {return {excellent:'Strong recovery',mixed:'Partial recovery',poor:'Repairs needed'}[grade] || 'Test recorded';}
+function gradeLabel(grade) {return {excellent:'Worked well',mixed:'Partly worked',poor:'Repairs needed'}[grade] || 'Test recorded';}
 function agreementImpact(result) {
   return result?.agreementEffect?.flatMap((value,i)=>value?
     [METRICS[i].name+' '+(value>0?'+':'')+value]:[]).join(' · ') || '';
 }
 function confirmField(region) {
-  showDock({title:'Test your work?',role:byRegion[region].name,text:'You can only test this project once. After the test, you can move on.',
+  const checks={
+    forest:'Check that there are trees on both sides of the Deer Tunnel. See whether the trees block Ada’s Cart Lane or leave it open, as you planned.',
+    river:'Follow the arrows from each gate. Check where the mud, clean spring water, and extra rain go.',
+    dry:'Check the pipe shapes from the Roof Pipe to both tanks and the Gravel Drain.',
+    coast:'Check that mangroves are in wet mud, beach grass is in dry sand, and the ferry lane is clear.',
+    metro:'Check that all three jobs are set and the first crew matches your plan. '+crewOrderText(),
+  };
+  showDock({title:'Test your work?',role:byRegion[region].name,text:'You can only test this work once. '+checks[region],
     actions:[{label:'Test now',style:'primary',run:async () => {
       const data=await doAction({type:'test',region});
       if (data) animateFieldTest(region,data.result);
-    }},{label:'Keep working',run:() => showSiteMenu(byObject['site-'+region])}],
+    }},{label:'Show steps',run:()=>openGuide(region)},{label:'Keep working',run:stopDialogue}],
   });
 }
-const testDescriptions={urban:'Rain hits the crossing',forest:'Deer approach the tunnel',river:'A surge reaches the gates',dry:'Rain reaches the tank line',coast:'The high tide comes in',metro:'Sun and rain move through the block'};
+const testViews={
+  urban:{x:461,y:487,message:'Watch where rain from Teo’s Bakery goes.',labels:districtPlaces.urban},
+  forest:{x:611,y:318,message:'Watch the deer approach the Deer Tunnel.',labels:['deer-start','deer-tunnel','forest-4','forest-6','deer-exit']},
+  river:{x:875,y:481,message:'Follow the water from the gates to Jules’s Ferry Steps.',labels:['muddy-hill','reed-basin','clean-spring','high-channel','ferry-steps']},
+  dry:{x:1150,y:376,message:'Watch where rain reaches the tanks or spills.',labels:districtPlaces.dry},
+  coast:{x:1072,y:805,message:'Watch the ferry and the shore as the tide rises.',labels:['main-dock','east-dock','coast-7']},
+  metro:{x:526,y:749,message:'Watch the School Walk and the rain from the Car Park.',labels:['metro-1','metro-3','low-market']},
+};
 function animateFieldTest(region,result,replay=false) {
   stopDialogue();stopWalking();
-  visualTest={region,result,replay,started:performance.now(),duration:3000*preferFast()};
-  toast(testDescriptions[region]);
+  const view=testViews[region];
+  const focus=fromOriginalMap(region==='coast' && progress.agreements.coast==='dunes' ? {x:1240,y:792} : view);
+  visualTest={region,result,replay,focus,started:performance.now(),duration:3000*preferFast()};
+  toast(view.message);
   sound(region==='forest'?'soil':'rain');
 }
 function completeFieldTest(test) {
@@ -860,7 +874,7 @@ function completeFieldTest(test) {
     text:test.result.detail+(impact?' Effect of your plan · '+impact:''),actions:[
     {label:'Back to the island',style:'primary',run:() => {
       stopDialogue();
-      if (!test.replay) toast(resultCount()===6?'All six tests are on record. Find the storm response station.':'Test recorded · Check your messages.');
+      if (!test.replay) toast(resultCount()===6?'All six tests are done. Go to the Storm Response Station.':'Test recorded · Check your messages.');
     }},{label:'Show the follow-up on my map',run:() => {setWaypoint(byObject['side-'+test.region]);stopDialogue();}},
   ]});
 }
@@ -894,7 +908,9 @@ function openStorm() {
 const taxiStops=REGIONS.map(region=>({id:region.id,name:region.name,...region.stop}));
 function setWaypoint(pos,notify=true) {
   local.waypoint=pos ? {x:pos.x,y:pos.y} : null;
-  if (notify) toast(pos?'Waypoint marked on your atlas.':'Waypoint cleared.');
+  const target=pos && OBJECTS.find(object=>objectPoint(object)===pos);
+  local.waypointName=target ? objectLabel(target) : pos?.name || '';
+  if (notify) toast(pos?(local.waypointName ? 'Marked '+local.waypointName+'.' : 'Pin added to your phone map.'):'Pin removed.');
   save();updateHud(true);phone.refresh();
 }
 function callTaxi(destination) {
@@ -979,15 +995,24 @@ function threadEntries(thread) {
       entries.push({sender:match?.[1] || thread.entries[0].sender,text:match?.[2] || reply.response});
     }
   }
-  const result=progress.results[thread.id];
+  const region=thread.id==='teo'?'urban':thread.id;
+  const result=progress.results[region];
   if (result) {
-    const project=PROJECTS[thread.id];
-    for (const id of [project.lead,...project.neighbors]) {
-      const resident=PEOPLE[id];
-      if (resident.after?.[result.grade]) entries.push({sender:resident.name,text:resident.after[result.grade]});
+    const residents=thread.id==='teo'?['teo']:Object.keys(CONSULTATIONS[region]);
+    for (const id of residents) {
+      entries.push({sender:PEOPLE[id].name,text:residentOutcome(region,id,result,progress)});
+    }
+  } else if (progress.agreements[region]) {
+    const reactions=REACTIONS[region]?.[progress.agreements[region]];
+    for (const [id,text] of Object.entries(reactions || {})) {
+      if (thread.id!=='teo' || id==='teo') entries.push({sender:PEOPLE[id].name,text});
     }
   }
   return entries;
+}
+function threadState(thread) {
+  const region=thread==='teo'?'urban':thread;
+  return progress.results[region]?'result':progress.agreements[region]?'plan':'initial';
 }
 function phoneModel() {
   const timeMinutes=532+Math.floor(local.seconds*1.4);
@@ -995,29 +1020,31 @@ function phoneModel() {
   const inventory=[{name:'Field notebook',icon:'journal',quantity:1,description:'Your notes and chosen plans.'}];
   const equipment={
     urban:['Roof materials','Four layers and an outlet at the workshop.','pack',4],
-    forest:['Native saplings','Plant cover beside the underpass.','sprout',4],
-    river:['Gate handle','Fits the three gates at the wetland.','pack',1],
-    dry:['Pipe fittings','Carry connectors from the tank racks.','pack',5],
-    coast:['Shore seedlings','Mangroves for sheltered mud, grass for upper sand.','sprout',4],
-    metro:['Crew orders','Put teams on three sites across the block.','journal',3],
+    forest:['Native saplings','Plant trees by the Deer Tunnel.','sprout',4],
+    river:['Gate handle','Fits the three gates in Riverlands.','pack',1],
+    dry:['Pipe fittings','Join the Roof Pipe to both tanks.','pack',5],
+    coast:['Shore seedlings','Mangroves for wet mud. Beach grass for dry sand.','sprout',4],
+    metro:['Crew orders','Send crews to three jobs in Eco Metropolis.','journal',3],
   };
   for (const id of REGION_IDS.filter(id=>progress.agreements[id] && !progress.results[id])) {
     const [name,description,glyph,total]=equipment[id];
-    inventory.push({name,description,icon:glyph,quantity:Math.max(0,total-(projectLimits[id]?Object.keys(progress.plans[id]||{}).length:0))});
+    const plan=progress.plans[id] || {};
+    const placed=id==='urban' ? plan.layers?.length || 0 : id==='river' ? 0 : Object.keys(plan).length;
+    inventory.push({name,description,icon:glyph,quantity:Math.max(0,total-placed)});
   }
   const messages=THREADS.map(thread => ({...thread,entries:threadEntries(thread),replies:local.replies[thread.id]?[]:thread.replies,
-    unread:(progress.results[thread.id] || thread.unread) && local.read[thread.id] !== (progress.results[thread.id]?'result':'initial'),
+    unread:(threadState(thread.id)!=='initial' || thread.unread) && local.read[thread.id] !== threadState(thread.id),
   }));
   return {region:byRegion[regionId],clock,day:1+Math.floor(local.seconds/720),messages,inventory,
-    quests:REGION_IDS.map(id=>({id,title:PROJECTS[id].title,description:progress.results[id]?.detail || (progress.agreements[id]?fieldTask(id).text:PROJECTS[id].problem),status:progress.results[id]?'Tested':progress.agreements[id]?'In progress':'Open'})),
-    waypoint:local.waypoint,taxi,stops:taxiStops,photos:local.photos,stats:getStats(progress),
+    quests:REGION_IDS.map(id=>({id,title:byRegion[id].name,done:Boolean(progress.results[id]),description:progress.results[id]?.detail || (progress.agreements[id]?fieldTask(id).text:PROJECTS[id].problem),status:progress.results[id]?'Test done':progress.agreements[id]?'Required · In progress':'Required · Open',optional:progress.results[id]&&!progress.sides[id]?PROJECTS[id].side.title:null})),
+    waypoint:local.waypoint,waypointName:local.waypointName,taxi,stops:taxiStops,photos:local.photos,stats:getStats(progress),
   };
 }
 const phone=mountPhone($('phone-mount'),{
   getModel:phoneModel,drawMap:(c,w,h)=>drawAtlas(c,w,h,player,{route:taxi?.route}),mapPoint:atlasPoint,worldPoint,
   setWaypoint,callTaxi,cancelTaxi,openPanel,
   walkToPickup:()=>{if(taxi?.pickup){phone.close();walkTo(taxi.pickup);}},
-  markRead:id=>{local.read[id]=progress.results[id]?'result':'initial';save();},
+  markRead:id=>{local.read[id]=threadState(id);save();},
   reply:(id,replied)=>{local.replies[id]=replied;save();},
   sound,cameraPreview:()=>canvas,
   capture:()=>{
@@ -1049,26 +1076,29 @@ function drawLabels(time,objective) {
   const width=canvas.clientWidth,height=canvas.clientHeight;
   const sx=width/camera.w,sy=height/camera.h;
   const vx=Math.round(camera.x),vy=Math.round(camera.y);
-  const hidden=halted() || taxi?.phase==='riding';
+  const testPlaces=visualTest && testViews[visualTest.region].labels;
+  const nearby=visualTest?.focus || player;
+  const hidden=(halted() && !testPlaces) || taxi?.phase==='riding';
   labels.hidden=hidden;
   if(hidden) return;
   const safeArea=$('objective');
   const hudLeft=safeArea.offsetLeft,hudRight=hudLeft+safeArea.offsetWidth;
   const hudTop=safeArea.offsetTop,hudBottom=hudTop+safeArea.offsetHeight;
-  const candidates=OBJECTS.filter(obj=>isAvailable(obj) &&
-    (obj===objective || obj===hover || obj===guide?.actor || obj.kind==='landmark' ||
+  const isPinned = obj => local.waypoint && distance(local.waypoint,objectPoint(obj))<1;
+  const candidates=OBJECTS.filter(obj=>testPlaces ? testPlaces.includes(obj.id) : (isAvailable(obj) || isPinned(obj)) &&
+    (obj===objective || obj===hover || obj===guide?.actor || isPinned(obj) || obj.kind==='landmark' ||
      obj.kind==='npc' || obj.kind==='site' ||
      obj.kind==='work' && !progress.results[obj.region] && distance(player,obj)<57))
-    .map(obj=>({obj,pos:objectPoint(obj),high:obj===hover?3:obj===guide?.actor?2:
+    .map(obj=>({obj,pos:objectPoint(obj),high:obj===hover?3:obj===guide?.actor || isPinned(obj)?2:
       obj===objective || obj.kind==='work' && distance(player,obj)<28 ? 1 : 0}))
     .filter(({obj,pos,high})=>pos.x>vx+10 && pos.x<vx+camera.w-10 &&
        pos.y>vy+18 && pos.y<vy+camera.h+12 &&
-       (high || distance(player,pos)<(obj.kind==='landmark'?210:184)))
-    .sort((a,b)=>b.high-a.high || distance(player,a.pos)-distance(player,b.pos));
+       (high || distance(nearby,pos)<(obj.kind==='landmark'?210:184)))
+    .sort((a,b)=>b.high-a.high || distance(nearby,a.pos)-distance(nearby,b.pos));
   const seen=new Set();
   const placed=[];
   for(const {obj,pos,high} of candidates) {
-    const name=obj.id==='coast-7' && progress.agreements.coast==='dunes'?'Old Boat Lane':obj.label;
+    const name=objectLabel(obj);
     const title=obj===guide?.actor?(distance(player,pos)>54?'Waiting for you':'Follow '+name):name;
     const approxWidth=Math.min(188,title.length*6.8+19);
     const halfWidth=approxWidth/2;
@@ -1091,6 +1121,7 @@ function drawLabels(time,objective) {
       labels.append(label);
     }
     seen.add(obj.id);
+    label.disabled=Boolean(testPlaces);
     if(label.textContent!==title) label.textContent=title;
     label.dataset.priority=String(high);
     label.dataset.kind=obj.kind;
@@ -1200,7 +1231,7 @@ function updateInteraction() {
   $('quick-interact').disabled=!interaction;
   if ((interaction?.id||'')===shownAction) return;
   shownAction=interaction?.id||'';
-  const name=interaction?.kind==='work'?WORK[interaction.id]?.label:interaction?.label;
+  const name=interaction && objectLabel(interaction);
   $('context-action').innerHTML=name?'<button type="button" class="game-button small" data-ui="interact"><kbd>E</kbd>'+escape(name)+'</button>':'';
 }
 function frame(time) {
@@ -1213,8 +1244,7 @@ function frame(time) {
   movePlayer(dt);
   updateActors(time,dt);
   updateTaxi(dt);
-  const site=visualTest && byObject['site-'+visualTest.region];
-  const focus=site ? {x:player.x*.2+site.x*.8,y:player.y*.2+site.y*.8} : player;
+  const focus=visualTest?.focus || player;
   const cx=clamp(focus.x-camera.w*.50,0,WORLD_WIDTH-camera.w);
   const cy=clamp(focus.y-camera.h*.52,0,WORLD_HEIGHT-camera.h);
   const smoothing=settings.reduced?1:Math.min(1,dt*7);
@@ -1267,23 +1297,23 @@ function openPanel(id) {
       break;
     case 'intro':
       setPanel(id,'Welcome to Greenhaven',
-        '<p>You are the Eco Guardian. A storm is coming. Fix six environmental problems using green infrastructure: trees, plants and structures that work with nature.</p>'+
+        '<p>A storm is coming to Greenhaven. Help residents in all six districts. Choose how to use plants, trees, paths, and pipes to solve each problem. Test each project before you prepare for the storm.</p>'+
         '<div class="panel-list onboarding-grid">'+REGION_IDS.map(region=>
           '<article><h3>'+escape(byRegion[region].name)+'</h3><p>'+escape(PROJECTS[region].problem)+'</p></article>').join('')+'</div>'+
-        '<p><strong>Start:</strong> Talk to Mayor Green near the flooded school crossing in Urban City.</p>'+
+        '<p><strong>Start in Urban City.</strong> Mayor Green is near Nia’s School Crossing. Talk to him to find out what happened.</p>'+
         '<div class="panel-actions">'+button(inGame()?'Begin exploring':'Back to title','close',{style:'primary',glyph:'play'})+
         button('How to Play','how',{glyph:'help'})+'</div>',{wide:true,kicker:'Your mission'});
       break;
     case 'how':
       setPanel(id,'How to Play',
-        '<p><strong>Goal:</strong> Solve the problems in all six districts. Talk, choose a plan, build, then test your work. Finish by preparing the island for the storm.</p>'+
+        '<p>Talk to three residents in each district. Choose a plan, build it, and run the required test. You can visit the six districts in any order.</p>'+
         '<div class="panel-list onboarding-grid">'+[
           ['Move and talk','Click or tap to move, or use WASD or the arrow keys. Click a person or work spot to go there. Press E or Interact when you are close. Click the dialogue or press E to continue.'],
-          ['Current objective','Follow the Current objective box. Show steps gives you a checklist. Mark next stop puts a pin on the map, and Walk to pin takes you there.'],
+          ['Current objective','Follow the Current objective box. Show steps names the places and shows what to build. Mark on map sets a pin. Walk to pin takes you there.'],
           ['Choose a plan','Talk to all three people in each district. They may want different things. Compare both plans and decide which problem matters most. Your choice is final.'],
-          ['Build and test','Follow Show steps and click work spots to place trees, pipes or other items. Use the district test station to see if your solution works. You can only run each test once.'],
+          ['Build and test','Open a marked work spot to add, change, or remove work. Check Show steps before you test. Each district test can only be run once.'],
           ['Phone (P)','Click Phone or press P. Messages has local chats, Map shows the island, Taxi helps you travel, Journal tracks jobs, Supplies shows your items, and Camera takes photos.'],
-          ['Finish the game','Complete all six tests, then go to the Storm Response Station in Eco Metropolis. Send up to three teams to the districts that need help. Extra jobs improve your score.'],
+          ['Finish the game','After all six tests, go to the Storm Response Station in Eco Metropolis. Send up to three crews where the tests show help is needed. Extra jobs are optional and improve your score.'],
           ['Save and settings','Esc opens the menu or closes a screen. Continue loads your guest save. Ranked Play lets you compete for scores and times. Use Sound or Settings to change audio.'],
         ].map(([title,text])=>'<article><h3>'+escape(title)+'</h3><p>'+escape(text)+'</p></article>').join('')+'</div>'+
         '<div class="panel-actions">'+button('Island overview','intro',{glyph:'map'})+button('Close','close',{style:'primary'})+'</div>',{wide:true});
@@ -1317,15 +1347,14 @@ function openGuide(region) {
   if (region==='finale') {
     steps=line('Finish all six district tests.',null,resultCount()===6)+
       line('Go to the Storm Response Station.', 'site-finale',Boolean(progress.finale))+
-      line('Pick up to three places that need help, then start the storm.',null,Boolean(progress.finale));
+      line('Read each test result. Send up to three crews to clear drains and paths or make small repairs.',null,Boolean(progress.finale));
   } else if (!agreement) {
-    tip=(region==='forest'?'Follow the dotted arrows to see where the deer go. ':'')+
-      'Talk to all three people, then choose a plan with '+PEOPLE[project.lead].name+'.';
+    tip=instructions.tip+' Talk to all three people, then choose a plan with '+PEOPLE[project.lead].name+'.';
     steps=voicesIn(region).map(id=>line('Talk to '+PEOPLE[id].name+'.',residentIn(region,id)?.id,heardIn(region).includes(id))).join('')+
       line('Choose a plan with '+PEOPLE[project.lead].name+'.',lookupLead(region)?.id);
   } else if(tested) {
     tip='This test is done. Visit another district to keep going.';
-    steps=line('Test your work.',null,true)+line(project.side.description,'side-'+region,Boolean(progress.sides[region]));
+    steps=line('Required test completed.',null,true)+line('Optional job. '+project.side.description,'side-'+region,Boolean(progress.sides[region]));
   } else if(region==='urban') {
     steps=line('Go to the Roof Workshop.','site-urban')+
       instructions.steps.map(item=>line(item.text)).join('')+line('Run the rain test.');
@@ -1334,7 +1363,14 @@ function openGuide(region) {
       line('Return to '+byObject['site-'+region].label+' and run the test.','site-'+region);
   }
   const caution=agreement&&!tested&&instructions.caution?'<p class="guide-caution">'+escape(instructions.caution)+'</p>':'';
-  setPanel('steps',instructions.goal,'<p>'+escape(tip)+'</p><ol class="guide-steps">'+steps+'</ol>'+caution+
+  const places=(districtPlaces[region] || []).map(id=>{
+    const object=byObject[id];
+    const name=objectLabel(object);
+    return '<li><span>'+escape(name)+'</span>'+placeButton(id)+'</li>';
+  }).join('');
+  const placesList=places?'<details class="guide-places"><summary>Places on the map</summary><ul>'+places+'</ul></details>':'';
+  const order=region==='metro' && agreement?'<p>'+escape(crewOrderText())+'</p>':'';
+  setPanel('steps',instructions.goal,'<p>'+escape(tip)+'</p>'+placesList+'<ol class="guide-steps">'+steps+'</ol>'+caution+order+
     '<div class="panel-actions">'+button('Field Journal','journal',{glyph:'book'})+'</div>',{kicker:project?.region || 'Greenhaven'});
 }
 function renderJournal() {
@@ -1351,13 +1387,13 @@ function renderJournal() {
       '<li><strong>'+escape(PEOPLE[person].name)+'</strong> · '+escape(position.place)+
       (heardIn(id).includes(person)?'<br>'+escape(position.note):' · Talk to this person')+'</li>').join('');
 
-    const side=progress.sides[id]?'<p class="good-text">'+escape(project.side.title)+' completed.</p>':'';
+    const side=result?'<p>Optional job · '+escape(project.side.title)+(progress.sides[id]?' · Done.':'. '+escape(project.side.description))+'</p>':'';
     return '<details><summary>'+escape(project.title)+' <small>· '+escape(byRegion[id].name)+'</small></summary>'+
       '<p>'+escape(note)+'</p>'+(recorded?'<p><strong>Agreement</strong> · '+escape(recorded.title)+'</p>':'')+details+side+'<ul class="consultation-notes">'+perspectives+'</ul>'+
       (inGame()?button('Show steps','guide-'+id,{style:'small'})+
        button(result&&!progress.sides[id]?'Track extra job':'Mark next stop','track-'+id,{style:'small',glyph:'pin'}):'')+'</details>';
   });
-  const heading=inGame()?'<p>'+count+' of 6 regional tests on record. '+(count===6?'The storm response station is ready.':'You can work on districts in any order.')+'</p>':'<p>Observations and results from Greenhaven.</p>';
+  const heading=inGame()?'<p>'+count+' of 6 required district tests done. '+(count===6?'The Storm Response Station is ready.':'You can work on districts in any order.')+'</p>':'<p>Observations and results from Greenhaven.</p>';
   setPanel('journal','Field Journal',heading+'<div class="panel-list archive">'+items.join('')+'</div><div class="panel-actions">'+
     (count===6&&inGame()?button('Track response station','track-finale',{style:'primary',glyph:'pin'}):'')+button('Eco Encyclopedia','encyclopedia',{glyph:'book'})+'</div>',{wide:true,kicker:'Game journal'});
 }
@@ -1374,7 +1410,7 @@ function showEnding() {
   const restoration=Object.values(stats).reduce((sum,n)=>sum+n,0);
   const score=activeRun?.submission;
   setPanel('ending',ending.title,'<p>'+escape(ending.line)+'</p><p><strong>Mayor Green</strong> · '+escape(ending.mayor)+'</p>'+
-    '<div class="ending-stats">'+metricMarkup(stats)+'</div><p>Restoration '+restoration+' / 400'+(score?' · Overall '+Number(score.overall).toFixed(2):'')+'</p><p>'+escape(progress.finale.detail)+'</p>'+
+    '<div class="ending-stats">'+metricMarkup(stats)+'</div><p>Restoration '+restoration+' / 400'+(score?' · Overall '+Number(score.overall).toFixed(2):'')+'</p><p>'+escape(progress.finale.impacts?.length ? stormSummary(progress.finale.impacts) : progress.finale.detail)+'</p>'+
     '<div class="panel-actions">'+button('Explore the island','close',{style:'primary',glyph:'map'})+button('Field Journal','journal',{glyph:'book'})+
     (activeRun?button('Leaderboards','boards',{glyph:'award'}):'')+button('Title screen','title')+'</div>',{kicker:'Expedition complete'});
 }

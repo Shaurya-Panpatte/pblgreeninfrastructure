@@ -1,6 +1,6 @@
 import { drawCharacter, drawSprite } from './sprites.js';
 import { PEOPLE } from './content.js';
-import { WORK } from './engine.js';
+import { WORK, DRY_PIECES, dryFlow, forestRoute, metroCrewOrder } from './engine.js';
 
 export const MAP_SCALE = 1.5;
 const SOURCE_WIDTH = 1440;
@@ -119,7 +119,7 @@ const authoredObjects = [
   { id: 'side-coast', kind: 'side', label: 'Drift litter', x: 1153, y: 806, region: 'coast', sprite: 'trash' },
   { id: 'mayor-metro', kind: 'npc', person: 'mayor', label: 'Mayor Green', x: 507, y: 761, region: 'metro', palette: 'mayor', routine: [[507, 761], [513, 765]] },
   { id: 'student', kind: 'npc', label: 'Lina', x: 467, y: 743, region: 'metro', palette: 'student', routine: [[467, 743], [475, 748], [484, 740]] },
-  { id: 'site-metro', kind: 'site', label: 'Town Test Station', x: 516, y: 745, region: 'metro', sprite: 'terminal' },
+  { id: 'site-metro', kind: 'site', label: 'Eco Metropolis Test Station', x: 516, y: 745, region: 'metro', sprite: 'terminal' },
   { id: 'side-metro', kind: 'side', label: 'School bike racks', x: 555, y: 778, region: 'metro', sprite: 'fence' },
   { id: 'site-finale', kind: 'site', label: 'Storm Response Station', x: 499, y: 806, region: 'finale', sprite: 'terminal' },
 ];
@@ -144,8 +144,8 @@ addWork('river', [
 ]);
 
 addWork('dry', [
-  [1113, 345, 'Roof downspout', 'source', 2], [1150, 346, 'High junction', 'joint', 2],
-  [1132, 395, 'Household tank', 'tank', 2], [1172, 376, 'Nursery tank', 'nursery', 2],
+  [1125, 345, 'Roof downspout', 'source', 2], [1143, 345, 'High junction', 'joint', 2],
+  [1150, 354, 'Tank junction', 'tank', 2], [1172, 372, 'Plant Tank corner', 'nursery', 2],
   [1189, 419, 'Overflow bed', 'overflow', 2],
 ]);
 
@@ -153,7 +153,7 @@ addWork('coast', [
   [1095, 676, 'Sheltered mud', 'mud', 2], [1086, 691, 'High tide line', 'mud', 2],
   [1059, 741, 'Wave-cut bank', 'mud', 2], [1091, 751, 'Dry dune', 'dune', 2],
   [1127, 769, 'Dune ridge', 'dune', 2], [1149, 778, 'Covered backshore', 'dune', 2],
-  [1151, 747, 'Open boat lane', 'lane', 0],
+  [1072, 783, 'Open boat lane', 'lane', 0],
 ]);
 
 addWork('metro', [
@@ -163,21 +163,34 @@ addWork('metro', [
 ]);
 
 const landmarksToInspect = [
-  ['bakery','Teo’s Bakery','urban','metro',469,456,2,'Teo parks here to unload flour. The roof pipe sends rain across the street.'],
-  ['school-crossing','Nia’s School Crossing','urban',null,440,481,0,'Nia walks here. The rain from the bakery roof floods this crossing.'],
-  ['courtyard','Bakery Courtyard','urban','planter',484,537,1,'A garden here can hold rain. Teo also uses this space when he cannot park by the curb.'],
-  ['orchard-gate','Ada’s Orchard Gate','forest','fence',687,358,1,'Ada needs the gate open for her apple cart.'],
-  ['brook-watch','Stream Watch','forest','sign',552,252,1,'Iona watches for deer by the stream.'],
-  ['deer-start','Deer start here','forest','sign',590,246,1,'Follow Show steps to plant trees on the chosen route to the tunnel.'],
-  ['deer-exit','Deer leave here','forest','sign',623,385,1,'Deer come out here. Plant trees on the chosen route to the woods.'],
-  ['ferry-steps','Jules’s Ferry Steps','river','sign',853,549,1,'Clean water comes from the spring. Heavy rain can still flood the ferry steps.'],
+  ['bakery','Teo’s Bakery','urban','metro',469,456,2,'The pipe carries rain off the roof and toward Nia’s School Crossing. Soil and plants could hold some of that rain on the roof.'],
+  ['school-crossing','Nia’s School Crossing','urban',null,440,481,0,'Children use this crossing on their way home. Rain from Teo’s Bakery covers it.'],
+  ['curb-channel','Curb Channel','urban',null,476,492,0,'This channel carries rain to plants by the street. Teo can still deliver flour at the front door.'],
+  ['courtyard','Courtyard Garden','urban','planter',484,537,1,'This garden holds more rain. If the roof drains here, Teo unloads flour in the back alley.'],
+  ['orchard-gate','Ada’s Orchard Gate','forest','fence',687,358,1,'Ada takes her apples to market using Ada’s Cart Lane. It passes below the Deer Tunnel.'],
+  ['brook-watch','Woods Watch','forest','sign',552,252,1,'Iona watches for tracks along the edge of these woods. Deer turn back when there is no cover near the Deer Tunnel.'],
+  ['deer-start','Deer Start','forest','sign',590,246,1,'Deer leave the woods here. Follow the arrows to the Deer Tunnel.'],
+  ['deer-tunnel','Deer Tunnel','forest',null,606,301,0,'The deer enter here, walk under the road, and come out at Tunnel Exit.'],
+  ['deer-exit','Woods Below the Road','forest','sign',623,385,1,'Deer reach these woods after leaving the Deer Tunnel. The cart-lane and willow plans provide different ways to get here.'],
+  ['muddy-hill','Muddy Water from the Hill','river',null,887,426,0,'Heavy rain washes mud down the hill to the Muddy Water Gate.'],
+  ['reed-basin','Reed Basin','river',null,861,453,0,'Reeds slow muddy water so the mud can settle. Young fish can hide in the cleaner water.'],
+  ['clean-spring','Clean Spring','river',null,918,447,0,'The Clean Spring Gate can send this water down to Jules’s Ferry Steps.'],
+  ['high-channel','High Channel','river',null,920,505,0,'Extra water can leave through this channel without spilling over the Low Bank.'],
+  ['low-bank','Low Bank','river',null,853,516,0,'Water can spill over this low edge when the Extra Water Gate is set this way.'],
+  ['ferry-steps','Jules’s Ferry Steps','river','sign',853,549,1,'This is the Riverlands school ferry dock. Heavy rain can cover the bottom step.'],
   ['fry-nursery','Young Fish Pool','river','reed',892,416,0,'Young fish hide in this quiet pool. Remy checks on them each day.'],
-  ['community-well','Community Well','dry','well',1067,430,0,'People fetch water here when the home tank runs dry.'],
-  ['plant-nursery','Sam’s Nursery','dry','greenhouse',1199,355,1,'This tank waters the young trees that will shade the streets.'],
-  ['harbor-stall','Harbor Fish Stall','coast','cabin',1186,686,2,'Ferry passengers walk past Bea’s stall on the way to the market.'],
-  ['dune-watch','Mira’s Dunes','coast','sign',1111,786,2,'Put beach grass in the dry sand. Put mangroves lower down in the wet mud.'],
-  ['low-market','Orin’s Market Steps','metro','metro',594,746,1,'The dark line shows how high the rain reached. It came downhill from the car park.'],
-  ['school-walk','School Walk','metro','sign',462,771,1,'Leena and her classmates walk here with almost no shade.'],
+  ['roof-pipe','Roof Pipe','dry',null,1125,338,0,'Rain enters the pipe here. It can reach both tanks when the fittings join all the way down.'],
+  ['home-tank','Home Tank','dry',null,1132,395,0,'This tank stores rainwater for the homes.'],
+  ['plant-tank','Plant Tank','dry',null,1172,387,0,'Sam uses this water for young trees at the nursery.'],
+  ['gravel-drain','Gravel Drain','dry',null,1198,423,0,'Extra rain soaks into the gravel here after it passes the tanks.'],
+  ['community-well','Community Well','dry','well',1067,430,0,'People fetch water here when the Home Tank is empty.'],
+  ['plant-nursery','Sam’s Nursery','dry','greenhouse',1199,355,1,'The Plant Tank supplies water for the young trees.'],
+  ['main-dock','Main Dock','coast',null,1096,761,0,'This Coastal Cove passenger dock is closest to the fish market and Bea’s Harbor Fish Stall.'],
+  ['east-dock','East Dock','coast',null,1231,790,0,'The ferry can move here. Passengers have a longer walk to the fish market.'],
+  ['harbor-stall','Harbor Fish Stall','coast','cabin',1186,686,2,'Ferry passengers walk past Bea’s stall on the way from Main Dock to the fish market.'],
+  ['dune-watch','Mira’s Dunes','coast','sign',1111,786,2,'Look for dark wet mud by the water and light dry sand higher up. Mangrove roots hold mud. Beach grass roots hold sand.'],
+  ['low-market','Orin’s Market Steps','metro','metro',594,746,1,'The dark line shows how high the rain reached. Follow the blue arrows uphill to the Car Park.'],
+  ['school-walk','School','metro',null,456,742,0,'Yellow arrows follow the School Walk. Leena and her classmates use it to get home.'],
   ['olive-ridge','Olive Ridge Rest Stop','dry','sign',1091,547,2,'Follow the road down from Drylands toward the coast.'],
 ].map(([id,label,region,sprite,x,y,variant,description])=>({id,label,region,sprite,x,y,variant,description,kind:'landmark'}));
 authoredObjects.push(...landmarksToInspect);
@@ -393,7 +406,7 @@ const authoredScenery = [
   ['well', 1067, 430, {}, 8, 4], ['cactus', 1079, 453, {}],
   ['fence', 1207, 444, {}], ['fence', 1219, 446, {}], ['fence', 1227, 448, {}],
   ['mangrove', 1049, 693, { variant: 1 }, 5, 4], ['mangrove', 1062, 704, { variant: 0 }, 5, 4],
-  ['mangrove', 1078, 727, { variant: 2 }, 5, 4], ['boat', 1057, 762, { facing: 'right', variant: 1 }],
+  ['mangrove', 1078, 727, { variant: 2 }, 5, 4],
   ['cabin', 1186, 686, { variant: 2 }, 15, 7],
   ['cabin', 1212, 708, { variant: 0 }, 19, 9], ['sign', 1121, 724, {}], ['bench', 1171, 785, {}],
   ['shell', 1086, 768, { variant: 0 }], ['shell', 1070, 732, { variant: 1 }], ['shell', 1113, 796, { variant: 2 }],
@@ -817,13 +830,7 @@ function paintForestDetails(ctx) {
   rect(ctx, 575, 330, 71, 2, '#c2ad89');
   rect(ctx, 596, 332, 25, 2, '#9a896e');
   pixelLine(ctx, 575, 322, 645, 322, 1, '#a99580', true);
-  // The deer go under the road. Leave a break in the trail over the road surface.
-  for (const [x,y] of [[601,253],[600,264],[598,275],[600,286],[605,298],
-    [609,353],[608,364],[604,375],[601,387]]) {
-    rect(ctx,x,y-3,2,5,'#e8cf8a');
-    pixelLine(ctx,x-3,y-1,x,y+2,1,'#e8cf8a');
-    pixelLine(ctx,x+4,y-1,x+1,y+2,1,'#e8cf8a');
-  }
+
 }
 
 function paintWetlandDetails(ctx) {
@@ -1042,7 +1049,14 @@ function waterAnimation(ctx, camera, time) {
 
 function urbanRunoff(ctx, state, time) {
   const result = state.results?.urban;
-  const healthy = result && (result.quality === undefined ? !['D', 'F', 'poor'].includes(result.grade) : result.quality >= .67);
+  const outlet = result ? state.plans?.urban?.outlet : state.plans?.urban?.outlet || state.agreements?.urban;
+  const routes = {
+    garden:[[455,460],[465,478],[484,504],[484,537]],
+    curb:[[455,460],[455,487],[476,492],[494,492]],
+    crossing:[[455,460],[448,467],[440,481]],
+  };
+  if (outlet && routes[outlet]) drawRoute(ctx,routes[outlet],'#9ed3ce',result ? time : undefined);
+  const healthy = result && (result.safeOutlet ?? (result.quality === undefined ? !['D', 'F', 'poor'].includes(result.grade) : result.quality >= .67));
   const water = healthy ? '#578479' : '#6b7774';
   const shine = healthy ? '#8ea896' : '#a7a993';
   for (const [x, y, w, h] of healthy ? [[448, 463, 10, 3], [446, 466, 5, 3]]
@@ -1136,33 +1150,24 @@ function paintWorkNode(ctx, object, state, time) {
     const reverse = typeof value === 'number' ? value % 2 : /west|left|direct|main/i.test(String(value));
     pixelLine(ctx, x, y - 4, x + (reverse ? -4 : 4), y - 8, 1, '#d2b785');
   } else if (region === 'dry') {
-    if (variant === 'tank' || variant === 'nursery') {
-      const pipes = state.plans?.dry || {};
-      const isFilled = pipes['dry-1'] === 'elbow' && pipes['dry-2'] === 'straight' && pipes['dry-3'] === 'tee' &&
-        (variant === 'tank' || pipes['dry-4'] === 'elbow');
-      const tested = testProgress(state, 'dry');
-      const desired = outcome ? (isFilled ? 9 : 2) : 0;
-      const prioritizesNursery = state.agreements?.dry === 'nursery';
-      const first = prioritizesNursery ? variant === 'nursery' : variant === 'tank';
-      const start = first ? .12 : .43;
-      const fill = tested === null ? desired : Math.floor(desired * Math.max(0, Math.min(1, (tested - start) / .5)));
-      tank(ctx, x, y, fill, variant === 'nursery' ? '#9db69d' : '#7caaa3');
-      if (state.agreements?.dry && first) rect(ctx, x - 2, y - 16, 4, 1, '#d6b983');
-    } else {
-      rect(ctx, x - 6, y - 2, 12, 4, '#8d7459');
-      rect(ctx, x - 2, y - 7, 4, 8, '#787261');
-      if (planted) {
-        rect(ctx, x - 5, y - 5, 10, 3, '#c6a879');
-        rect(ctx, x - 5, y - 6, 9, 1, '#dbbe90');
-      }
-    }
+    rect(ctx, x - 3, y - 3, 6, 6, planted ? '#d7bb88' : '#8b7053');
+    rect(ctx, x - 1, y - 1, 2, 2, '#50493f');
   } else if (region === 'coast') {
-    rect(ctx, x - 5, y - 2, 10, 3, variant === 'mud' ? '#8d825e' : '#a69364');
-    rect(ctx, x - 2, y - 3, 5, 1, '#bcaa76');
+    const mud = variant === 'mud' || (variant === 'lane' && state.agreements?.coast === 'dunes');
+    const sand = variant === 'dune';
+    if (mud || sand) {
+      rect(ctx,x-8,y-2,17,5,mud?'#59664f':'#caba84');
+      rect(ctx,x-6,y-4,13,2,mud?'#59664f':'#caba84');
+      rect(ctx,x-5,y+1,4,1,mud?'#8aa99a':'#ead69b');
+      rect(ctx,x+2,y-2,4,1,mud?'#8aa99a':'#e9d59a');
+    } else {
+      rect(ctx,x-5,y-2,10,3,'#6c9d98');
+    }
+    rect(ctx, x - 2, y - 3, 5, 1, mud ? '#b0b49a' : '#bcaa76');
     if (planted) {
       const wet = value === 'mangrove';
-      const tookHold = wet ? variant === 'mud' || variant === 'lane' && state.agreements?.coast === 'dunes' : variant === 'dune';
-      if (outcome && !tookHold && variant !== 'lane') {
+      const tookHold = wet ? mud : sand;
+      if (outcome && !tookHold && (variant !== 'lane' || mud)) {
         rect(ctx, x - 4, y - 2, 9, 2, '#807b58');
         rect(ctx, x + 2, y - 2, 3, 1, '#c3ac71');
       } else {
@@ -1230,57 +1235,92 @@ function deliveryVan(ctx, x, y) {
   rect(ctx, x + 9, y - 2, 3, 2, '#79796d');
 }
 
+function drawRoute(ctx, points, color, time, options = {}) {
+  const {dashed = true, arrows = true} = options;
+  for (let i = 1; i < points.length; i++) {
+    const [x,y] = points[i-1];
+    const [tx,ty] = points[i];
+    pixelLine(ctx,x,y,tx,ty,2,color,dashed);
+    const length = Math.hypot(tx-x,ty-y);
+    if (arrows && length >= 10) {
+      const dx = (tx-x)/length, dy = (ty-y)/length;
+      const mx = (x+tx)/2, my = (y+ty)/2;
+      pixelLine(ctx,mx-dx*4-dy*3,my-dy*4+dx*3,mx,my,1,color);
+      pixelLine(ctx,mx-dx*4+dy*3,my-dy*4-dx*3,mx,my,1,color);
+    }
+    if (time !== undefined) {
+      const phase = (time/15)%length;
+      rect(ctx,x+(tx-x)*phase/length,y+(ty-y)*phase/length,3,2,'#d9f3dc');
+    }
+  }
+}
+
 function drawChannels(ctx, state, time) {
   const plan = state.plans?.river || {};
-  const result = state.results?.river;
   const routes = [
-    { from: [874, 434], to: [867, 458], tint: '#789484', active: plan['river-1'] === 'reeds' || plan['river-1'] === 'split' },
-    { from: [874, 434], to: [895, 448], tint: '#879079', active: plan['river-1'] === 'main' || plan['river-1'] === 'split' },
-    { from: [894, 466], to: [882, 494], tint: '#91c5b0', active: plan['river-2'] === 'landing' },
-    { from: [895, 466], to: [869, 455], tint: '#88ab98', active: plan['river-2'] === 'basin' },
-    { from: [880, 501], to: [908, 510], tint: '#7fa195', active: plan['river-3'] === 'spillway' },
-    { from: [880, 501], to: [854, 522], tint: '#827860', active: plan['river-3'] === 'bank' },
+    ['river-1',['reeds','split'],'#dec08c',[[874,434],[866,446],[863,455],[858,474],[838,482],[791,487]]],
+    ['river-1',['main','split'],'#c99870',[[874,434],[888,449],[889,481],[866,499],[824,504],[789,511]]],
+    ['river-2',['landing'],'#a2e2e0',[[894,466],[900,489],[890,517],[874,537],[853,549]]],
+    ['river-2',['basin'],'#add9cc',[[894,466],[884,462],[863,455]]],
+    ['river-3',['spillway'],'#cddfab',[[880,501],[894,503],[912,510],[914,530]]],
+    ['river-3',['bank'],'#d9ab7b',[[880,501],[864,511],[853,516]]],
   ];
-  for (const { from: [x, y], to: [tx, ty], active, tint } of routes) {
-    const shade = active ? '#5c867d' : '#676a51';
-    pixelLine(ctx, x, y, tx, ty, 3, shade);
-    if (!result || !active) continue;
-    const phase = Math.floor(time / 120) % 10;
-    for (let i = phase; i < 29; i += 10) {
-      rect(ctx, x + (tx - x) * i / 29, y + (ty - y) * i / 29, 2, 1, tint);
-    }
+  drawRoute(ctx,[[887,421],[881,426],[874,434]],'#dec08c');
+  drawRoute(ctx,[[918,447],[907,458],[894,466]],'#a2e2e0');
+  for (const [id,values,color,points] of routes) {
+    if (values.includes(plan[id])) drawRoute(ctx,points,color,state.results?.river ? time : undefined);
+  }
+  if (state.results?.river && !state.results.river.spill && !['spillway','bank'].includes(plan['river-3'])) {
+    rect(ctx,872,497,10,4,'#8cac9e');
   }
 }
 
 function drawDryNetwork(ctx, state, time) {
   const plan = state.plans?.dry || {};
   const completed = state.results?.dry;
-  const pipes = [
-    ['dry-1', [[1112, 335], [1112, 345], [1129, 346]]],
-    ['dry-2', [[1129, 346], [1150, 346], [1151, 365]]],
-    ['dry-3', [[1151, 365], [1151, 390], [1135, 393]]],
-    ['dry-4', [[1152, 374], [1170, 375], [1173, 380]]],
-    ['dry-5', [[1179, 380], [1190, 394], [1189, 419]]],
-  ];
-  for (const [id, points] of pipes) {
-    const fit = plan[id];
-    for (let i = 1; i < points.length; i++) {
-      const [x, y] = points[i - 1];
-      const [tx, ty] = points[i];
-      pixelLine(ctx, x, y, tx, ty, fit ? 3 : 2, fit ? '#735a4b' : '#9c7858', !fit);
-      if (fit) pixelLine(ctx, x, y - 1, tx, ty - 1, 1, '#cfac7d');
-      if (fit && completed) {
-        const phase = Math.floor(time / 190) % 10;
-        rect(ctx, x + (tx - x) * phase / 10, y + (ty - y) * phase / 10, 2, 1, '#a7c7a8');
-      }
+  const flow = dryFlow(plan);
+  drawRoute(ctx,[[1125,323],[1125,338]],'#dbbc93',completed ? time : undefined,{dashed:false,arrows:false});
+  for (const [index, {id,shape,paths}] of DRY_PIECES.entries()) {
+    const fit = plan[id] === shape;
+    for (const points of paths) {
+      drawRoute(ctx,points,fit ? '#dbbc93' : '#a68a64',undefined,{dashed:!fit,arrows:false});
+      if (completed && index < flow.count) drawRoute(ctx,points,'#89baa9',time,{dashed:false,arrows:false});
+    }
+    if (plan[id] && !fit) {
+      const [x,y] = paths[0][0];
+      const wrong = plan[id] === 'straight' ? [[x-4,y],[x+5,y]] : [[x,y-4],[x,y],[x+5,y]];
+      drawRoute(ctx,wrong,'#e5a388',undefined,{dashed:false,arrows:false});
+      if (plan[id] === 'tee') pixelLine(ctx,x,y,x,y+4,1,'#e5a388');
     }
   }
-  if (completed && plan['dry-5'] !== 'straight') {
-    for (const [x, y, length] of [[1179, 387, 9], [1180, 389, 11], [1184, 391, 8]]) rect(ctx, x, y, length, 2, '#818876');
+  if (completed && flow.fault) {
+    const [x,y] = flow.fault.paths[0][0];
+    const pulse = Math.floor(time / 130)%5;
+    rect(ctx,x-4,y+4,9,3,'#6a9f9a');
+    rect(ctx,x-2+pulse,y+5,3,1,'#b3ded0');
+  }
+  const tested = testProgress(state,'dry');
+  const first = state.agreements?.dry === 'nursery' && flow.plant ? 'plant' : 'home';
+  for (const [key,x,y] of [['home',1132,395],['plant',1172,387]]) {
+    const start = first === key ? .12 : .43;
+    const fill = completed && flow[key] ? tested === null ? 9 : Math.floor(9*Math.max(0,Math.min(1,(tested-start)/.45))) : 0;
+    tank(ctx,x,y,fill,key === 'home' ? '#7caaa3' : '#9db69d');
+    if (state.agreements?.dry && first === key) rect(ctx,x-2,y-17,4,1,'#ebcb83');
   }
 }
 
-function showAgreementOnSite(ctx,state,camera) {
+const ferryRoutes = {
+  east:[[1307,825],[1250,798]],
+  main:[[1048,864],[1075,768]],
+};
+
+function deerRoute(route) {
+  const willow = route === 'orchard';
+  const cart = route === 'brook';
+  return [[willow?637:598,261],[611,281],[606,306],[606,345],[611,349],[cart?581:602,cart?361:369],[623,386]];
+}
+
+function showAgreementOnSite(ctx,state,camera,time) {
   const agree=state.agreements || {};
   if(agree.urban && onCamera(467,482,camera)) {
     if(agree.urban==='garden') {
@@ -1296,12 +1336,37 @@ function showAgreementOnSite(ctx,state,camera) {
       for(let x=451;x<491;x+=5) rect(ctx,x,493,2,2,'#a7ad68');
     }
   }
-  if(agree.forest && onCamera(618,326,camera)) {
-    const brook=agree.forest==='brook';
-    for(const [x,y] of brook?[[598,263],[611,281],[611,349],[581,361]]:[[637,270],[611,281],[611,349],[602,369]]) {
+  if(onCamera(618,326,camera)) {
+    const actual = forestRoute(state.plans?.forest || {});
+    const route = actual || agree.forest || 'original';
+    const points = deerRoute(route);
+    const color = route === 'brook' ? '#a8e0cb' : '#f3d98f';
+    drawRoute(ctx,[[687,358],[657,359],[631,363],[608,363],[581,361],[565,370]],'#c1a180',undefined,{arrows:false});
+    drawRoute(ctx,[[590,248],...points.slice(0,3)],color);
+    drawRoute(ctx,points.slice(3),color);
+    if (agree.forest || actual) for (const [x,y] of [points[0],points[1],points[4],points[5]]) {
       rect(ctx,x,y-5,1,6,'#755643');
-      rect(ctx,x+1,y-5,4,2,brook?'#82b4aa':'#d1ae71');
+      rect(ctx,x+1,y-5,4,2,color);
     }
+  }
+  if (onCamera(1160,771,camera,150)) {
+    const route = agree.coast === 'dunes' ? ferryRoutes.east : ferryRoutes.main;
+    drawRoute(ctx,route,'#9ad9d7');
+    const [x,y] = route.at(-1);
+    drawRoute(ctx,[[x,y],agree.coast==='dunes'?[1231,790]:[1096,761]],'#9ad9d7');
+  }
+  if (onCamera(527,749,camera)) {
+    const children = [[466,741],[462,771],[490,782],[533,782],[558,765]];
+    const downhill = [[566,714],[565,729],[559,745],[574,752],[594,746]];
+    const test = testProgress(state,'metro');
+    const result = state.results?.metro;
+    drawRoute(ctx,children,'#edd18c',test===null ? undefined : time);
+    drawRoute(ctx,downhill,'#9bdedc');
+    if (test!==null) {
+      drawRoute(ctx,result?.shopDry ? downhill.slice(0,3) : downhill,'#86bcc2',time);
+      if (!result?.shopDry) rect(ctx,582,748,13,3,'#759eab');
+    }
+
   }
   if(agree.river && onCamera(874,448,camera)) {
     const spill=agree.river==='spillway';
@@ -1309,8 +1374,10 @@ function showAgreementOnSite(ctx,state,camera) {
     rect(ctx,spill?888:863,spill?492:423,8,2,spill?'#d6bc82':'#9cbc8c');
   }
   if(agree.metro && onCamera(527,753,camera)) {
-    const shade=agree.metro==='shade';
-    const [x,y]=shade?[476,768]:[552,742];
+    const first = metroCrewOrder(state)[0];
+    const shade=first ? state.plans.metro[first]==='trees' : agree.metro==='shade';
+    const object = first && authoredObjects.find(item=>item.id===first);
+    const [x,y] = object ? [object.x+7,object.y-5] : shade ? [476,768] : [552,742];
     rect(ctx,x,y-9,2,10,'#695a48');
     rect(ctx,x+1,y-9,8,5,shade?'#8cab78':'#8dafac');
     rect(ctx,x+1,y-9,8,1,shade?'#b9c391':'#b4c7b7');
@@ -1319,9 +1386,9 @@ function showAgreementOnSite(ctx,state,camera) {
 
 function paintSiteAftermath(ctx, state, camera, time) {
   if (onCamera(468, 457, camera)) {
-    const restored = visualGrade(state.results?.urban) >= .67;
-    cityDownspout(ctx, time, restored);
-    if (restored) turfRoof(ctx);
+    const result = state.results?.urban;
+    cityDownspout(ctx, time, result?.safeOutlet ?? visualGrade(result) >= .67);
+    if (result?.rooted ?? visualGrade(result) >= .67) turfRoof(ctx);
   }
   if (onCamera(376, 551, camera) && state.sides?.urban) {
     for (let i = 0; i < 3; i++) drawSprite(ctx, 'planter', 358 + i * 12, 555 + i % 2 * 5, { variant: i });
@@ -1357,8 +1424,8 @@ function ferryActor(state, time) {
   const blocked = !east && state.results?.coast && state.plans?.coast?.['coast-7'];
   const test = testProgress(state, 'coast');
   const ambient = 1 - Math.abs(time % 17000 / 8500 - 1);
-  const start = east ? [1307, 825] : [1036, 864];
-  const stop = east ? [1262, 793] : blocked ? [1052, 815] : [1075, 778];
+  const [start,dock] = east ? ferryRoutes.east : ferryRoutes.main;
+  const stop = blocked ? [1065,804] : dock;
   const t = test ?? ambient;
   const x = start[0] + (stop[0] - start[0]) * t;
   const y = start[1] + (stop[1] - start[1]) * t;
@@ -1376,13 +1443,10 @@ function deerActor(state, time) {
     ? crossing ? 266 + cycle / 68 : 262 + (turn - 262) * (1 - Math.abs(cycle / 4150 - 1))
     : crossing ? 261 + tested * 125 : 262 + (turn - 262) * (1 - Math.abs(tested * 2 - 1));
   if (y >= 306 && y <= 345) return null;
-  const willow = Boolean(state.plans?.forest?.['forest-7']);
-  const cart = Boolean(state.plans?.forest?.['forest-6']);
-  // The deer use the tunnel for both plans, but approach and leave by different trees.
-  const route = [[261,willow?637:598],[281,611],[306,606],[345,606],[349,611],[369,cart?581:602],[386,cart?575:603]];
-  let x = route[0][1];
+  const route = deerRoute(result?.route || forestRoute(state.plans?.forest || {}) || state.agreements?.forest || 'original');
+  let x = route[0][0];
   for (let i=1;i<route.length;i++) {
-    const [y0,x0]=route[i-1], [y1,x1]=route[i];
+    const [x0,y0]=route[i-1], [x1,y1]=route[i];
     if (y>=y0) x=x0+(x1-x0)*Math.min(1,(y-y0)/(y1-y0));
     if (y<y1) break;
   }
@@ -1402,19 +1466,12 @@ function landscapeConsequences(ctx, state, camera, time) {
     const test = testProgress(state, 'river');
     const splash = test === null ? 12 : 12 + Math.floor(Math.sin(Math.PI * test) * 24);
     if (test !== null) {
-      const plan = state.plans?.river || {};
       const stormTint = score >= .7 ? '#8e9670' : '#a29666';
       for (let i = 0; i < 23; i++) {
         const t = (i + Math.floor(test * 50)) % 23;
         const y = 386 + t * 6;
         const x = 771 + Math.floor(Math.sin(i / 3) * 13);
         if (tileAt(x*MAP_SCALE,y*MAP_SCALE) === RIVER) rect(ctx, x, y, 2 + t % 4, 1, stormTint);
-      }
-      if (plan['river-2'] === 'landing') {
-        for (let i = 0; i < 19; i++) {
-          const y = 450 + (i * 5 + Math.floor(test * 60)) % 101;
-          for (let x = 900; x < 928; x += 5) if (tileAt(x*MAP_SCALE,y*MAP_SCALE) === RIVER) rect(ctx, x, y, 3, 1, '#99bdb2');
-        }
       }
     }
     for (let i = 0; i < splash; i++) {
@@ -1549,13 +1606,11 @@ export function drawWorld(ctx, camera, player, state = {}, time = 0) {
   landscapeConsequences(ctx,state,legacyCamera,time);
   ctx.restore();
 
-  const eastLanding = state.agreements?.coast === 'dunes';
-  const renderable = scenery.filter(object => objectOnScreen(object, camera)
-    && !(eastLanding && object.sprite === 'sign' && object.x === 1121*MAP_SCALE && object.y === 724*MAP_SCALE));
+  const renderable = scenery.filter(object => objectOnScreen(object, camera));
   if (onCamera(1163, 765, legacyCamera, 140)) {
     const ferry = ferryActor(state,time);
     renderable.push({...ferry,...fromOriginalMap(ferry)});
-    if (eastLanding) renderable.push({ x: 1226*MAP_SCALE, y: 785*MAP_SCALE, sprite: 'sign', options: { variant: 2 } });
+
   }
   for (const object of OBJECTS) {
     const location = state.actorPositions?.[object.id] || state.npcPositions?.[object.id];
@@ -1613,7 +1668,7 @@ export function drawWorld(ctx, camera, player, state = {}, time = 0) {
   ctx.save();
   ctx.scale(MAP_SCALE,MAP_SCALE);
   paintSiteAftermath(ctx,state,legacyCamera,time);
-  showAgreementOnSite(ctx,state,legacyCamera);
+  showAgreementOnSite(ctx,state,legacyCamera,time);
   ctx.restore();
   ctx.restore();
 }
@@ -1688,20 +1743,23 @@ export function drawAtlas(ctx, width, height, player, { waypoint, stop, route } 
   }
 
   const big = width >= 400;
-  const names = { urban: 'URBAN CITY', forest: 'FOREST', river: 'RIVERLANDS', dry: 'DRYLANDS', coast: 'COASTAL COVE', metro: 'METROPOLIS' };
   ctx.font = `bold ${big ? 12 : 8}px monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
   for (const region of REGIONS) {
     const point = worldPoint(region, width, height);
     mapMarker(ctx, point, region.color, 5 * pixelSize);
-    const label = big ? region.name.toUpperCase() : names[region.id];
+    const name = region.name.toUpperCase();
+    const lines = big ? [name] : name.split(' ');
+    const lineHeight = big ? 13 : 9;
     const y = Math.round(point.y - 5 * pixelSize);
     const x = Math.round(point.x);
-    const labelWidth = ctx.measureText(label).width + 5;
-    rect(ctx, x - labelWidth / 2, y - (big ? 13 : 9), labelWidth, big ? 14 : 9, '#293d3a');
+    const labelWidth = Math.max(...lines.map(line=>ctx.measureText(line).width))+5;
+    rect(ctx,x-labelWidth/2,y-lines.length*lineHeight,labelWidth,lines.length*lineHeight+1,'#293d3a');
     ctx.fillStyle = '#fff0cf';
-    ctx.fillText(label, x, y);
+    for (const [index,line] of lines.entries()) {
+      ctx.fillText(line,x,y-(lines.length-index-1)*lineHeight);
+    }
   }
 
   if (waypoint) mapMarker(ctx, worldPoint(waypoint, width, height), '#f1a57c', 7 * pixelSize);

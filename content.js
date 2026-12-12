@@ -5,125 +5,60 @@ export const PEOPLE = {
   flora: {
     name: 'Dr. Flora', role: 'Roof engineer', color: '#80c986',
     hello: ['Rain from the bakery roof floods the school crossing.'],
-    tour: ['I was here when it rained. I can show you where it went.', 'See the dark line? Rain covered half the crossing when Nia and her grandmother came here.'],
-    after: {
-      excellent: 'I watched the rain flow away from the crossing. Nia could walk across safely.',
-      mixed: 'I saw less water come across the stripes. There is still a puddle by the curb, right where Gran likes to step.',
-      poor: 'I watched the water take the same path across the street. There is a wet mark on the bakery wall now, too.'
-    }
+    tour: ['I watched the rain run off Teo’s Bakery. Come see where it went.', 'See the dark line? Rain covered half the crossing when Nia and her grandmother came here.']
   },
   nia: {
     name: 'Nia', role: 'Student', color: '#ffd07a',
-    hello: ['I have to walk through a puddle to get home.'],
-    after: {
-      excellent: 'Gran and I walked straight across after school. We got to her house early enough to finish the cake before dinner.',
-      mixed: 'We stayed on the dry edge. Gran went first and told me which part of the curb was not slippery.',
-      poor: 'We took the long way again. Gran says she likes the walk, but she sat down as soon as we got in.'
-    }
+    hello: ['I have to walk through a puddle to get home.']
   },
   teo: {
     name: 'Teo', role: 'Bakery supplier', color: '#d5a177',
-    hello: ['I bring flour to the bakery. I need somewhere to park.'],
-    after: {
-      excellent: 'I delivered the flour without getting wet.',
-      mixed: 'I delivered the flour, but my cart had to go through a puddle.',
-      poor: 'I put the sacks on crates until the water went down. I can’t leave them on a wet floor or we will lose the whole delivery.'
-    }
+    hello: ['I bring flour to the bakery. I need somewhere to park.']
   },
   woody: {
     name: 'Woody', role: 'Forest ranger', color: '#b3bd74',
     hello: ['Deer need a safe way to cross this road.'],
-    tour: ['I know where the deer stopped. Follow me.', 'The deer turned back here. The tunnel is open, but both sides need trees for shelter. Crossing on the road is dangerous.'],
-    after: {
-      excellent: 'I saw the deer use the tunnel and reach the woods safely.',
-      mixed: 'The deer reached the tunnel but turned back at an open gap.',
-      poor: 'The deer still turn back before the tunnel.'
-    }
+    tour: ['I know where the deer stopped. Follow me.', 'The deer turned back here. The Deer Tunnel is open. Deer need trees to hide behind on both sides. Crossing on the road is dangerous.']
   },
   farmer: {
     name: 'Ada', role: 'Orchard keeper', color: '#f0bf80',
-    hello: ['I need this lane open for my apple cart.'],
-    after: {
-      excellent: 'My cart got through, and so did the deer.',
-      mixed: 'My cart still fits. The deer need more cover.',
-      poor: 'I can still get through, but the deer use the road.'
-    }
+    hello: ['I need this lane open for my apple cart.']
   },
   river: {
     name: 'River', role: 'Wetland keeper', color: '#6fc7bd',
     hello: ['Muddy rain and clean spring water flow past each other here.'],
-    tour: ['The two streams are easier to tell apart from the gates. I always come here after a storm.', 'The clear water comes from the spring. The muddy rain was cleaner near the reeds because they slow the water.'],
-    after: {
-      excellent: 'The reeds caught mud. The ferry water stayed clear.',
-      mixed: 'The reeds caught some mud. Water still spilled in one spot.',
-      poor: 'Mud went past the reeds. We will use the other landing.'
-    }
+    tour: ['I look at both kinds of water from the gates after every storm.', 'The clear water comes from the Clean Spring. The reeds in the Reed Basin slow muddy rain so the mud can drop to the bottom.']
   },
   boater: {
     name: 'Jules', role: 'Ferry hand', color: '#89b7e8',
-    hello: ['The ferry needs clear water and a landing that stays open.'],
-    after: {
-      excellent: 'The water was clear enough to see the stones.',
-      mixed: 'We can still launch from the lower step.',
-      poor: 'I moved the ferry to the other landing.'
-    }
+    hello: ['The ferry needs clear water and a landing that stays open.']
   },
   terra: {
     name: 'Terra', role: 'Water mechanic', color: '#e9a577',
     hello: ['It rained, but both tanks are still empty.'],
-    tour: ['I will show you where I found the puddle. It is right beside the tanks.', 'Rain from the roof missed both tanks. One tank is for homes and one is for Sam’s trees. Extra water can drain into the gravel.'],
-    after: {
-      excellent: 'I heard rain start last night and went out with a lantern. Both tanks were filling, and the gravel got the water that spilled over.',
-      mixed: 'There is enough water in one tank to use. A pipe on the other side stayed dry even when the rain was at its heaviest.',
-      poor: 'I checked both tanks before breakfast. There was a puddle on the ground again and hardly anything in either tank.'
-    }
+    tour: ['I will show you where I found the puddle. It is right beside the tanks.', 'Rain from the roof missed both tanks. One tank is for homes and one is for Sam’s trees. Extra water can drain into the gravel.']
   },
   nurser: {
     name: 'Sam', role: 'Tree grower', color: '#e4c374',
-    hello: ['I need rainwater to keep the young trees alive.'],
-    after: {
-      excellent: 'I watered all the trees. There is water left for the houses.',
-      mixed: 'I will move the smallest trees into the shade to save water.',
-      poor: 'We will water the smallest trees first.'
-    }
+    hello: ['I need rainwater to keep the young trees alive.']
   },
   captain: {
     name: 'Captain Coral', role: 'Ferry captain', color: '#f6b082',
     hello: ['Waves are wearing away the shore next to our ferry.'],
-    tour: ['I can show you the step we lost. It is where I tie up in the mornings.', 'The tide reached that dark mark. Mangrove roots held the mud, but the bare shore washed away.'],
-    after: {
-      excellent: 'The ferry got in safely. The shore held.',
-      mixed: 'The ferry got in slowly. Some sand still washed away.',
-      poor: 'I am using the east steps while we clear the landing.'
-    }
+    tour: ['I used to tie up beside a step at Main Dock. Waves washed it away.', 'The tide reached that dark mark. Mud held where mangrove roots grew. Water washed away the bare patches.']
   },
   coral: {
     name: 'Mira', role: 'Shore keeper', color: '#f1ca88',
-    hello: ['I have trees for the wet mud and grass for the dry sand.'],
-    after: {
-      excellent: 'The trees and grass held the sand in place.',
-      mixed: 'Some plants held. We can save a few others.',
-      poor: 'Many plants washed out. I marked how high the tide came.'
-    }
+    hello: ['I have trees for the wet mud and grass for the dry sand.']
   },
   mayor: {
     name: 'Mayor Green', role: 'Mayor', color: '#d7aee3',
-    hello: ['I am glad you are here. Last time it rained, I saw Nia and her gran turn back at the crossing. Flora was out there watching where the water went.'],
-    tour: ['Follow me. I will show you both problems.', 'Children walk here after school. Rain flows downhill from the car park and floods Orin’s shop.'],
-    after: {
-      excellent: 'The walk is cooler and the shops stayed dry.',
-      mixed: 'Part of the block is better. We know where to help next.',
-      poor: 'The shops still need sandbags when it rains.'
-    }
+    hello: ['I am glad you are here. Last time it rained, I saw Nia and her grandmother turn back at Nia’s School Crossing. Dr. Flora was there watching where the rain went.'],
+    tour: ['Follow me. I will show you both problems.', 'Children walk here after school. Rain flows downhill from the car park and floods Orin’s shop.']
   },
   student: {
     name: 'Leena', role: 'Student organizer', color: '#e2a2aa',
-    hello: ['Our walk home from school has almost no shade.'],
-    after: {
-      excellent: 'We stopped under the trees on the way home. Nobody had to squeeze under the bus shelter this time.',
-      mixed: 'Part of the walk was cooler. We still hurried across the last bit because the pavement was so hot.',
-      poor: 'We are still stopping at the bus shelter. Our teacher asked why we did not take the bus, so we told her.'
-    }
+    hello: ['Our walk home from school has almost no shade.']
   }
 };
 
@@ -131,27 +66,22 @@ export const PROJECTS = {
   urban: {
     id: 'urban', title: 'Keep the Crossing Dry', region: 'Urban City',
     lead: 'flora', neighbors: ['nia', 'teo'],
-    problem: 'Rain from a bakery roof floods the crossing children use to get home from school.',
+    problem: 'Rain from Teo’s Bakery floods Nia’s School Crossing. A planted roof can hold some rain and slow the rest.',
     agreements: [
-      {id: 'curb', title: 'Water along the road', reply: 'Let us send water by the curb.', line: 'I think that can work. Teo gets to keep his space, and the rain has somewhere to go. I am curious how much that curb can hold when we get a really heavy shower.'},
-      {id: 'garden', title: 'Water to the garden', reply: 'Let us send water to the courtyard.', line: 'Nia will be glad to hear it. I will tell Teo we have settled on the courtyard so he has time to work out his deliveries.'}
+      {id: 'curb', title: 'Drain to the Curb Channel', reply: 'Let us send water by the curb.', line: 'Teo can still unload flour out front. I want to see how much rain the Curb Channel can carry in a storm.'},
+      {id: 'garden', title: 'Drain to the Courtyard Garden', reply: 'Let us send water to the courtyard.', line: 'The Courtyard Garden can hold more rain. I will tell Teo to give himself extra time to unload in the back alley.'}
     ],
     objective: 'Build a planted roof and send rain away from the crossing.',
     fieldNote: 'Open the Roof Workshop. Add the sheet, drain mat, soil and plants from bottom to top. Set soil to 12–16 cm and pick the agreed drain.',
     side: {
       title: 'Flowers for Bees', description: 'Plant flowers in the empty planter by the bakery.',
       action: 'Plant flowers', success: 'The planter is blooming.'
-    },
-    outcomes: {
-      excellent: 'The roof worked. The crossing is dry.',
-      mixed: 'Less water reached the crossing. There is still a puddle.',
-      poor: 'Rain still reached the crossing. I marked where it went.'
     }
   },
   forest: {
     id: 'forest', title: 'Help Deer Cross', region: 'Forest Frontier',
     lead: 'woody', neighbors: ['farmer'],
-    problem: 'Deer cannot cross the road safely. The tunnel is open, but there are not enough trees for them to hide behind.',
+    problem: 'The Deer Tunnel goes under the road. Deer turn back because there are too few trees to hide behind on the way to the woods.',
     agreements: [
       {id: 'brook', title: 'Plant along the tunnel and cart lane', reply: 'Let us plant along the tunnel and cart lane.', line: 'This gives deer more shelter as they use the tunnel. Ada will lose her cart lane and will need to take a longer route.'},
       {id: 'orchard', title: 'Use the willow route', reply: 'Let us use the willow route.', line: 'Ada can keep her cart lane. The willow gives the deer some shelter, but they still need trees near the tunnel.'}
@@ -161,17 +91,12 @@ export const PROJECTS = {
     side: {
       title: 'Food for Deer', description: 'Plant a shrub so deer can stop and eat after crossing.',
       action: 'Plant a food shrub', success: 'Deer have a place to stop and eat.'
-    },
-    outcomes: {
-      excellent: 'The deer went straight through the tunnel.',
-      mixed: 'They made it partway, then turned back at a gap.',
-      poor: 'They turned back before reaching the tunnel.'
     }
   },
   river: {
     id: 'river', title: 'Keep the Ferry Water Clear', region: 'Riverlands',
     lead: 'river', neighbors: ['boater'],
-    problem: 'Muddy water from the hills reaches the dock where the school ferry picks up passengers.',
+    problem: 'Rain washes mud from the hill toward Jules’s Ferry Steps, the Riverlands school ferry dock. The young fish need cleaner water too.',
     agreements: [
       {id: 'bend', title: 'Send rain through reeds', reply: 'Let us send the muddy rain through the reeds.', line: 'Remy will be glad to hear that. I will let Jules know the ferry steps might stay wet a little longer after a storm.'},
       {id: 'spillway', title: 'Split the rain flow', reply: 'Let us split the muddy rain between two paths.', line: 'I can see why Jules wants the steps clear. I will check on Remy’s fish after the next storm and see how much mud went past the reeds.'}
@@ -181,71 +106,51 @@ export const PROJECTS = {
     side: {
       title: 'Shelter for Fish', description: 'Plant reeds at the edge of the small pool.',
       action: 'Plant reeds', success: 'Small fish have a place to hide.'
-    },
-    outcomes: {
-      excellent: 'The reeds caught mud. The ferry water stayed clear.',
-      mixed: 'The reeds caught some mud. Water still spilled in one spot.',
-      poor: 'Mud went past the reeds. We will use the other landing.'
     }
   },
   dry: {
     id: 'dry', title: 'Fill the Rain Tanks', region: 'Drylands',
     lead: 'terra', neighbors: ['nurser'],
-    problem: 'Rainwater misses two storage tanks, leaving homes and a tree nursery short of water.',
+    problem: 'Rain misses the Home Tank and the Plant Tank. People carry water from the well, and Sam’s young trees dry out.',
     agreements: [
-      {id: 'households', title: 'Fill homes first', reply: 'Let us fill the home tank first.', line: 'Vale will be relieved. I will explain to Sam that the first of a small shower will go to the houses.'},
-      {id: 'nursery', title: 'Fill the plant tank first', reply: 'Let us fill the plant tank first.', line: 'Those young trees have had a rough summer. I will let Vale know the well might still get some use after a light shower.'}
+      {id: 'households', title: 'Fill the Home Tank first', reply: 'Let us fill the home tank first.', line: 'Vale will be relieved. I will explain to Sam that the first of a small shower will go to the houses.'},
+      {id: 'nursery', title: 'Fill the Plant Tank first', reply: 'Let us fill the plant tank first.', line: 'Sam’s young trees are drying out. I will tell Vale that people may still need the well if it only rains a little.'}
     ],
     objective: 'Fit five pipes to fill both tanks and drain extra rain.',
     fieldNote: 'Start at the roof and follow the pipe markers. Use bent pipes at corners, a T-shaped pipe where the line splits, and straight pipes between them.',
     side: {
       title: 'Keep the Soil Damp', description: 'Cover the soil around Sam’s young trees so it stays damp.',
       action: 'Cover the soil', success: 'The young trees need less watering.'
-    },
-    outcomes: {
-      excellent: 'Both tanks filled. Extra water went into the gravel.',
-      mixed: 'We saved some water. Check the pipes that stayed dry.',
-      poor: 'Most of the rain missed the tanks again.'
     }
   },
   coast: {
     id: 'coast', title: 'Protect the Shore', region: 'Coastal Cove',
     lead: 'captain', neighbors: ['coral'],
-    problem: 'Waves are washing away the shore beside the passenger ferry dock and fish market.',
+    problem: 'Waves wash away mud and sand near Main Dock and the fish market. Plants can hold the shore while leaving space for the ferry.',
     agreements: [
-      {id: 'landing', title: 'Keep the main dock', reply: 'Let us keep the ferry at its main dock.', line: 'I am glad my passengers can keep the short walk. I will talk to Mira about the part of the bank that has to stay open for the ferry.'},
-      {id: 'dunes', title: 'Move the ferry east', reply: 'Let us move the ferry to the east dock.', line: 'I will tell the morning passengers we are moving east. It will be strange tying up somewhere else, but I would like that bank to be here for the next ferry captain.'}
+      {id: 'landing', title: 'Keep the ferry at Main Dock', reply: 'Let us keep the ferry at its main dock.', line: 'I am glad my passengers can keep the short walk. I will talk to Mira about the part of the bank that has to stay open for the ferry.'},
+      {id: 'dunes', title: 'Move the ferry to East Dock', reply: 'Let us move the ferry to the east dock.', line: 'I will tell my passengers that I am moving to East Dock. They will have a longer walk to the fish market. The plants can help hold the bank where I used to tie up.'}
     ],
     objective: 'Plant two mangroves in wet mud and two beach grasses in dry sand.',
     fieldNote: 'Pick two Mud patches for mangroves and two Sand hills for beach grass. Leave the ferry path open.',
     side: {
       title: 'Pick Up Fishing Line', description: 'Pick up the tangled fishing line by the shore.',
       action: 'Pick up the line', success: 'Shorebirds can look for food safely.'
-    },
-    outcomes: {
-      excellent: 'The ferry got in safely. The shore held.',
-      mixed: 'The ferry got in slowly. Some sand still washed away.',
-      poor: 'I am using the east steps while we clear the landing.'
     }
   },
   metro: {
     id: 'metro', title: 'Cool the Walk and Protect Shops', region: 'Eco Metropolis',
     lead: 'mayor', neighbors: ['student'],
-    problem: 'Children have little shade on the walk home from school, and rain from a parking lot floods nearby shops.',
+    problem: 'Children walk home in the sun along the School Walk. Rain runs downhill from the Car Park into Orin’s shop.',
     agreements: [
-      {id: 'shade', title: 'Shade the school first', reply: 'Let us shade the school walk first.', line: 'Leena will have some good news to take back to school. I will stop by Orin’s and let him know when the second crew can come.'},
-      {id: 'runoff', title: 'Protect the shops first', reply: 'Let us protect the shops first.', line: 'Orin can stop watching the sky every time he puts out a new crate. I will tell Leena the school’s shade is still on the list.'}
+      {id: 'shade', title: 'Shade the school first', reply: 'Let us shade the school walk first.', line: 'I will tell Leena the first crew is planting trees on the School Walk. I will stop by Orin’s shop and tell him his rain work is still on the list.'},
+      {id: 'runoff', title: 'Protect the shops first', reply: 'Let us protect the shops first.', line: 'I will tell Orin that the first crew is working on the rain. I will tell Leena when a crew can plant trees along the School Walk.'}
     ],
     objective: 'Use three crews to shade the walk and catch rain before it floods the shops.',
     fieldNote: 'Put trees by the school, plants on the warehouse roof and a rain garden by the low shop steps. Send the first crew to the job you promised.',
     side: {
       title: 'Add a Bike Rack', description: 'Put a bike rack beside the school path.',
       action: 'Add the bike rack', success: 'Students have a place to park their bikes.'
-    },
-    outcomes: {
-      excellent: 'The walk is cooler and the shops stayed dry.',
-      mixed: 'Part of the block is better. We know where to help next.',
-      poor: 'The shops still need sandbags when it rains.'
     }
   }
 };
@@ -253,59 +158,132 @@ export const PROJECTS = {
 export const THREADS = [
   {id:'welcome', title:'Mayor Green', kind:'Direct', unread:true,
     entries:[
-      {sender:'Mayor Green',text:'Welcome to Greenhaven. I had planned to meet you at the ferry, but I have been helping the bakery clean up after the rain.'},
-      {sender:'Mayor Green',text:'Flora is out by the crossing. She stayed to watch where the water went.'},
+      {sender:'Mayor Green',text:'Welcome to Greenhaven. I have been helping at Teo’s Bakery after the rain.'},
+      {sender:'Mayor Green',text:'Dr. Flora is by Nia’s School Crossing. She stayed to see where the rain went.'},
     ],
-    replies:[{id:'start',text:'I will see what she found.',response:'I think Nia was there too. She and her gran had to go the long way.'}]},
-  {id:'urban', title:'Bakery Crossing', kind:'Group', unread:true,
+    replies:[{id:'start',text:'I will see what she found.',response:'I think Nia was there too. She and her grandmother had to go the long way.'}]},
+  {id:'urban', title:'Urban City · School Crossing', kind:'Group', unread:true,
     entries:[
-      {sender:'Nia',text:'Gran and I went the long way home again. We could see her house from the crossing, but the water went all the way across.'},
-      {sender:'Teo',text:'I saw you from the truck. I would have offered a lift if the back seat had not been full of flour.'},
+      {sender:'Nia',text:'My grandmother and I went the long way home again. We could see her house from Nia’s School Crossing, but rain covered all the stripes.'},
+      {sender:'Teo',text:'I saw you from the truck. My truck was full of flour. I had no room to give you a ride.'},
     ],
-    replies:[{id:'photo',text:'Where does all that water come from?',response:'Nia: The pipe on the bakery. It gets louder as the rain gets heavier, then the puddle keeps getting wider.'}]},
+    replies:[{id:'photo',text:'Where does all that water come from?',response:'Nia: The pipe on Teo’s Bakery. It gets louder as the rain gets heavier. Then the puddle covers more of the crossing.'}]},
   {id:'teo', title:'Teo', kind:'Direct', unread:false,
     entries:[
-      {sender:'Teo',text:'I tried unloading from the alley this morning. I can get the trolley around the corner if I take one sack at a time.'},
+      {sender:'Teo',text:'I tried unloading from the back alley this morning. My cart fits around the corner if I take one sack at a time.'},
     ],
-    replies:[{id:'bay',text:'Could you do that on a busy morning?',response:'It would slow me down. I would have to leave the depot earlier, but I could still get the flour there.'}]},
+    replies:[{id:'bay',text:'Could you do that on a busy morning?',response:'It would slow me down. I would have to start work earlier, but I could still get the flour there.'}]},
   {id:'forest', title:'Deer Tunnel', kind:'Group', unread:false,
     entries:[
-      {sender:'Woody',text:'I saw a deer walk toward the tunnel, then turn back at the entrance.'},
-      {sender:'Ada',text:'Cars pass close to the tunnel. The deer need trees to hide behind.'},
+      {sender:'Woody',text:'I saw a deer leave the woods above the road and turn back at the Deer Tunnel. It had nowhere to hide.'},
+      {sender:'Ada',text:'I take my apples to market on Ada’s Cart Lane below the Deer Tunnel. Trees will help deer, but I cannot get my cart through if they grow across my lane.'},
     ],
     replies:[{id:'tracks',text:'Where was the deer going?',response:'Woody: The deer was trying to reach the trees on the other side. The tunnel is the safe way across.'}]},
-  {id:'river', title:'Ferry Water', kind:'Group', unread:false,
+  {id:'river', title:'Riverlands · School Ferry', kind:'Group', unread:false,
     entries:[
-      {sender:'Jules',text:'The lowest step was under water on my first trip. I had four children waiting there before someone saw me at the next dock.'},
-      {sender:'River',text:'I could still see stones in the spring channel. The rain coming down the hill was brown enough to hide my boots.'},
+      {sender:'Jules',text:'The bottom step at Jules’s Ferry Steps was underwater on my first trip. That is the school ferry dock in Riverlands. I picked up the children higher up the dock.'},
+      {sender:'River',text:'I could see stones in the Clean Spring. Rain coming down the hill past the Muddy Water Gate was so brown I could not see my boots.'},
     ],
-    replies:[{id:'spring',text:'Do those two streams always look so different?',response:'River: They do after rain. Where the brown water slows among the reeds, it starts to clear again.'}]},
+    replies:[{id:'spring',text:'Why is the spring clear and the rain brown?',response:'River: Rain brings mud down from the hill. When it slows in the Reed Basin, the mud drops to the bottom.'}]},
   {id:'dry', title:'Rain Tanks', kind:'Group', unread:false,
     entries:[
       {sender:'Sam',text:'I moved the smallest trees into the shade again. I only had enough water for two trays.'},
       {sender:'Terra',text:'After last night’s rain I hoped we would have enough for all of them. I found both tanks empty this morning.'},
     ],
-    replies:[{id:'overflow',text:'Where did the rain go?',response:'Terra: Most of it pooled under the roof. By afternoon it had all drained into the gravel down the slope.'}]},
-  {id:'coast', title:'The Ferry Dock', kind:'Group', unread:false,
+    replies:[{id:'overflow',text:'Where did the rain go?',response:'Terra: It spilled from the Roof Pipe onto the ground. None made it to the Home Tank or the Plant Tank.'}]},
+  {id:'coast', title:'Coastal Cove · Ferry', kind:'Group', unread:false,
     entries:[
-      {sender:'Captain Coral',text:'The step I used to tie up beside has dropped again. Two people asked if I would be moving the ferry farther from the market.'},
-      {sender:'Mira',text:'The mud next to it is washing away. The little patch behind the mangrove roots is about the same size it was last week.'},
+      {sender:'Captain Coral',text:'Waves washed away another step at Main Dock. People asked if I would move the Coastal Cove ferry to East Dock, farther from the fish market.'},
+      {sender:'Mira',text:'The mud beside Main Dock is washing away. The patch with mangrove roots has stayed in place.'},
     ],
     replies:[{id:'lane',text:'Would the trees have more room if the ferry moved east?',response:'Mira: They could grow across the old boat lane. I know some passengers would miss the shorter walk.'}]},
   {id:'metro', title:'School & Shops', kind:'Group', unread:false,
     entries:[
-      {sender:'Leena',text:'We stopped under the bus shelter on the way home again. The walk through the lot feels twice as long in the afternoon.'},
-      {sender:'Mayor Green',text:'I was down by the shops when the rain started. Orin was already lifting boxes off his bottom shelf.'},
+      {sender:'Leena',text:'We stopped under the bus shelter on our way home again. The School Walk past the Car Park is hot in the afternoon.'},
+      {sender:'Mayor Green',text:'I saw rain run downhill from the Car Park to Orin’s Market Steps. Orin was already lifting boxes off his bottom shelf.'},
     ],
-    replies:[{id:'walk',text:'Are the shops and the school walk on the same street?',response:'Leena: Yes. We go from the school, across the hot lot, and past the shops at the bottom.'}]},
+    replies:[{id:'walk',text:'Are the shops and the school walk on the same street?',response:'Leena: Yes. We leave the school, pass the Car Park, and walk by the shops at the bottom of the hill.'}]},
 ];
+
+// Spoken at the site and sent in the phone chat, so both reflect the same work.
+export function residentOutcome(region, id, result, progress) {
+  const plan = progress.plans[region] || {};
+  if (region === 'urban') {
+    const dry = result.safeOutlet ?? ['curb','garden'].includes(plan.outlet);
+    if (id === 'teo') return plan.outlet === 'garden'
+      ? 'I took the flour through the back alley. It took longer, but I got every sack inside.'
+      : plan.outlet === 'curb'
+        ? 'I could unload the flour at my usual spot out front. I saw water flow along the Curb Channel.'
+        : 'Rain still ran past my delivery spot. I kept the flour off the wet ground.';
+    if (id === 'nia') return dry
+      ? 'My grandmother and I could use Nia’s School Crossing. We got to her house without going the long way.'
+      : 'Rain still covered Nia’s School Crossing. My grandmother and I went around.';
+    return (result.rooted && result.depthWorks
+      ? 'I saw the plants and soil hold some of the rain.'
+      : 'The roof still needs work before it can hold enough rain.')+
+      (dry ? ' The drain carried extra water away from the crossing.' : ' Rain still reached Nia’s School Crossing.');
+  }
+  if (region === 'forest') {
+    const blocked = result.cartBlocked ?? plan['forest-6']==='native';
+    const crossed = result.deerCrossed ?? result.quality>=.7;
+    if (id==='farmer') return (crossed ? 'I saw the deer reach the woods below the road. ' : 'I still have not seen deer reach the woods below the road. ')+
+      (blocked ? 'Trees block Ada’s Cart Lane. I have to take the long way to market.' : 'I can still take my apple cart to market along my lane.');
+    if (id==='woody') return crossed
+      ? 'The deer went through the Deer Tunnel and got back to the woods. '+(blocked ? 'The trees helped, but Ada lost her cart lane.' : 'Ada can still get through with her cart.')
+      : 'The deer turned back. They still need more trees to hide behind near the Deer Tunnel.';
+    return crossed
+      ? 'I found tracks below the Deer Tunnel. '+(blocked ? 'The trees along the cart lane gave the deer cover.' : 'The deer made it without trees across Ada’s lane.')
+      : 'I found tracks above the road, but none in the woods below.';
+  }
+  if (region === 'river') {
+    const split = result.split ?? plan['river-1']==='split';
+    const reed = result.reed ?? (split || plan['river-1']==='reeds');
+    const clean = result.spring ?? plan['river-2']==='landing';
+    if (id==='boater') return (clean ? 'Clean spring water reached my dock. ' : 'I did not see any clean spring water at Jules’s Ferry Steps. ')+
+      (split ? 'The bottom step cleared sooner. I could meet the children lower down.' : 'I checked the bottom step before picking up the children.');
+    if (id==='remy') return split ? 'Some mud still passed the reeds. I could see a few young fish in the clearer part of the pool.'
+      : reed ? 'Mud settled in the Reed Basin. I could see young fish in the shallows again.' : 'Too much mud went past the reeds. I could not see the young fish.';
+    return (reed ? 'I saw mud settle among the reeds.' : 'The reeds did not get a chance to slow the muddy rain.')+
+      (clean ? ' I saw clean water reach Jules’s Ferry Steps.' : ' The Clean Spring did not feed Jules’s Ferry Steps.');
+  }
+  if (region === 'dry') {
+    const home = result.home ?? (plan['dry-1']==='elbow' && plan['dry-2']==='straight' && plan['dry-3']==='tee');
+    const plant = result.plant ?? (home && plan['dry-4']==='elbow');
+    if (id==='nurser') return plant ? 'The Plant Tank got rain. I could water the young trees.' : 'The Plant Tank stayed empty. I moved the smallest trees into the shade.';
+    if (id==='vale') return home ? 'The Home Tank got rain. Some of my neighbors did not need to walk to the well.' : 'The Home Tank stayed empty. I left a jug out for my neighbors.';
+    return home && plant ? 'I saw rain reach both tanks from the Roof Pipe.' :
+      home ? 'Rain got to the Home Tank. The pipe to the Plant Tank was still dry.' : 'Rain spilled onto the ground before it reached either tank.';
+  }
+  if (region === 'coast') {
+    const east = result.movedLanding ?? progress.agreements.coast==='dunes';
+    const blocked = result.blocked ?? (!east && Boolean(plan['coast-7']));
+    if (id==='bea') return east
+      ? 'The walk from East Dock is longer. Most passengers come in from the east and miss Harbor Fish Stall. I will take a basket of fish out to meet them.'
+      : blocked ? 'Plants slowed the ferry down at Main Dock. I waited longer for people to reach my stall.' : 'People still pass my stall on the way from Main Dock to the fish market.';
+    if (id==='captain') return east ? 'I tied up at East Dock. Old Boat Lane is free for plants now.' :
+      blocked ? 'I could not bring the ferry all the way in. Plants are blocking Boat Lane.' : 'I could still tie up at Main Dock. The boat lane was clear.';
+    return (result.heldShore ?? result.quality>=.9)
+      ? 'The mangrove roots held the wet mud. The beach grass kept the dry sand in place.'
+      : 'I saw waves wash away bare parts of the shore. Some spots still need plants that can grow there.';
+  }
+  if (region === 'metro') {
+    const shade = result.shade ?? (plan['metro-1']==='trees' || plan['metro-5']==='trees');
+    const dry = result.shopDry ?? ((plan['metro-2']==='roof' || plan['metro-3']==='paving' || plan['metro-6']==='paving') &&
+      (plan['metro-4']==='garden' || plan['metro-6']==='garden'));
+    if (id==='student') return shade ? 'We had shade on the School Walk. Nobody had to squeeze under the bus shelter.' : 'We still stopped at the bus shelter to get out of the sun.';
+    if (id==='orin') return dry ? 'It rained, but my shop stayed dry. I did not have to move my boxes.' : 'Rain still reached my shop. We kept the boxes off the floor.';
+    return (shade ? 'The School Walk had shade. ' : 'Children still needed shade on the School Walk. ')+
+      (dry ? 'Orin’s shop stayed dry.' : 'Rain still reached Orin’s shop.');
+  }
+  return result.detail;
+}
 
 export const ENCYCLOPEDIA = [
   {
     title: 'A roof that holds rain',
     body: 'Plants and soil hold some rain. The sheet keeps water out of the building. The mat sends extra rain to the drain.',
     quiz: {
-      question: 'A planted roof keeps plants alive, but stains appear on the ceiling after rain. What should you inspect first?',
+      question: 'A planted roof keeps plants alive, but stains appear on the ceiling after rain. What should you check first?',
       options: ['The waterproof layer', 'The tree tops', 'The curb paint'], answer: 0
     }
   },
@@ -356,7 +334,7 @@ export const FINALE = {
   introduction: [
     'A storm is coming. We have three teams ready. Send them to the places that need the most help.'
   ],
-  objective: 'Send up to three crews before the storm starts.',
+  objective: 'Check the six district test results. Send up to three crews to clear drains and paths or make small repairs.',
   fieldNote: 'Send help to places where your test went poorly.',
   stages: [
     {title: 'Hilltops', line: 'Rain starts on the ridge and reaches the roofs, tanks and woodland.'},
@@ -369,16 +347,16 @@ export const ENDINGS = {
   recovery: {
     title: 'A Greener Island',
     line: 'Your work helped the island recover. Explore Greenhaven to see the changes.',
-    mayor: 'Tomorrow, come back to the crossing. Nia says we owe you a dry walk and a bun.'
+    mayor: 'People are checking what held and what still needs work.'
   },
   mixed: {
     title: 'The Next Green Season',
     line: 'Some districts recovered, but others still need help.',
-    mayor: 'We are keeping what held and making a list from what did not. The next crew will know where to start.'
+    mayor: 'The next crew can use your test results to see where to start.'
   },
   fragile: {
     title: 'A Place to Begin Again',
     line: 'The storm caused damage. People are helping each other rebuild.',
-    mayor: 'The island still needs hands. Your field notes will stay with the crews who come after you.'
+    mayor: 'Our crews still have work to do. I will share your test results with them.'
   }
 };

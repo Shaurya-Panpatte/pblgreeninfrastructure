@@ -236,3 +236,45 @@ kbd{font:700 11px var(--ui);border:1px solid #617360;background:#1e2e24;color:#d
   .objective p{font-size:11px}
   .metric strong{font-size:13px}
 }
+
+.guide-places summary {
+  cursor: pointer;
+  color: var(--ink, #f5edcc);
+  font-weight: 700;
+}
+.guide-places ul {
+  padding: 0;
+  list-style: none;
+}
+.guide-places li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: .4rem 0;
+}
+.guide-places .game-button {
+  flex-shrink: 0;
+}
+
+@media(max-width:570px) {
+  .hud-quick {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+  #quick-waypoint {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .hud-quick .game-button {
+    min-height: 38px;
+  }
+  .context-action {
+    bottom: 98px;
+  }
+}
+
+.world-label:disabled {
+  pointer-events: none;
+  opacity: 1;
+}

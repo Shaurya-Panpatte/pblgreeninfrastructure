@@ -222,7 +222,7 @@ export function mountPhone(host, callbacks) {
       ${appHeader('atlas', 'The island of Greenhaven')}
       <div class="gh-phone-scroll gh-phone-map-page">${map('atlas')}
         <div class="gh-phone-map-legend"><span><i class="gh-phone-legend-you"></i>You</span><span><i class="gh-phone-legend-pin"></i>Waypoint</span></div>
-        <p class="gh-phone-map-help">Tap the map or a stop to set a waypoint.</p>
+        <p class="gh-phone-map-help">${model.waypointName ? `Pinned <strong>${html(model.waypointName)}</strong>` : 'Tap the map or a district stop to set a pin.'}</p>
         <div class="gh-phone-stops">${stops('atlas-stop')}</div>
         ${model.waypoint ? '<button class="gh-phone-button" type="button" data-phone-action="clear-waypoint">Clear waypoint</button>' : ''}
       </div>
@@ -231,20 +231,20 @@ export function mountPhone(host, callbacks) {
 
   function renderJournal() {
     const quests = model.quests || [];
-    const done = quests.filter(quest => /^(done|complete|tested|restored|finished)$/i.test(quest.status)).length;
+    const done = quests.filter(quest => quest.done).length;
     return `<div class="gh-phone-page">
-      ${appHeader('journal', quests.length ? `${done} of ${quests.length} logged projects complete` : 'Your field notes')}
+      ${appHeader('journal', quests.length ? `${done} of ${quests.length} required tests done` : 'Your field notes')}
       <div class="gh-phone-scroll gh-phone-card-list">
-        ${quests.map(quest => `<article class="gh-phone-card"><div><strong>${html(quest.title)}</strong>${quest.status ? `<span>${html(quest.status)}</span>` : ''}</div>${quest.description ? `<p>${html(quest.description)}</p>` : ''}</article>`).join('') || '<p class="gh-phone-empty">New field notes appear as you explore.</p>'}
+        ${quests.map(quest => `<article class="gh-phone-card"><div><strong>${html(quest.title)}</strong>${quest.status ? `<span>${html(quest.status)}</span>` : ''}</div>${quest.description ? `<p>${html(quest.description)}</p>` : ''}${quest.optional ? `<p>Optional job · ${html(quest.optional)}</p>` : ''}</article>`).join('') || '<p class="gh-phone-empty">New field notes appear as you explore.</p>'}
         ${callbacks.openPanel ? '<button class="gh-phone-button" type="button" data-phone-action="panel" data-id="journal">Open Field Journal</button>' : ''}
       </div>
     </div>`;
   }
 
   function renderPack() {
-    const items = (model.inventory || []).filter(item => item.quantity == null || item.quantity > 0);
+    const items = model.inventory || [];
     return `<div class="gh-phone-page">
-      ${appHeader('pack', items.length ? `${items.length} item type${items.length === 1 ? '' : 's'} carried` : 'Your supplies')}
+      ${appHeader('pack', 'Items and jobs left to place')}
       <div class="gh-phone-scroll gh-phone-card-list">${items.map(item => `<article class="gh-phone-card gh-phone-inventory-card"><span class="gh-phone-icon gh-phone-tone-sand">${icon(item.icon || 'pack')}</span><div><strong>${html(item.name)}${item.quantity == null ? '' : ` × ${html(item.quantity)}`}</strong>${item.description ? `<p>${html(item.description)}</p>` : ''}</div></article>`).join('') || '<p class="gh-phone-empty">No supplies yet. Talk to someone in the district.</p>'}</div>
     </div>`;
   }

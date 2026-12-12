@@ -22,10 +22,10 @@ export const WORK = {
   'forest-3':sapling('Bare rock','The ground is too rocky for a good planting spot.'),
   'forest-4':sapling('Tunnel Exit','Deer come out here. Plant a tree near the exit.'),
   'forest-5':sapling('Far Gap Below Road','A tree here leads the deer back to the woods.'),
-  'forest-6':sapling('Cart lane','Plant here only if you chose the tunnel and cart lane plan. A tree blocks Ada’s cart.'),
-  'forest-7':sapling('Willow route','The willow gives deer shelter. Plant here instead of the far gap above the road if you chose the willow route.'),
+  'forest-6':sapling('Ada’s Cart Lane','A tree here gives deer cover after the tunnel. It also blocks Ada’s cart.'),
+  'forest-7':sapling('Willow Route','The willow gives deer shelter. Plant here instead of the far gap above the road if you chose the willow route.'),
   'river-1':placement('Muddy Water Gate','Send the muddy rain through the reeds or split it between two paths.', [['reeds','Send to the reeds'],['main','Send to the main river'],['split','Split the flow']]),
-  'river-2':placement('Clean Spring Gate','The ferry needs this clean water.', [['landing','Send to the ferry'],['basin','Send to the reeds'],['closed','Close the gate']]),
+  'river-2':placement('Clean Spring Gate','The school ferry dock gets clean water from this spring.', [['landing','Send to Jules’s Ferry Steps'],['basin','Send to the reeds'],['closed','Close the gate']]),
   'river-3':placement('Extra Water Gate','Open the high channel so extra rain can flow out.', [['spillway','Open the high channel'],['bank','Open toward the low bank'],['closed','Close the gate']]),
   'dry-1':pipe('Roof corner','The pipe turns from down to sideways. Use a bent pipe.'),
   'dry-2':pipe('Straight stretch','The two ends face each other. Use a straight pipe.'),
@@ -85,64 +85,106 @@ export function computeEnding(progress) {
   return total >= 389 ? 'recovery' : total >= 283 ? 'mixed' : 'fragile';
 }
 
-function evaluateField(region, plan, choice) {
+export const DRY_PIECES = [
+  {id:'dry-1', shape:'elbow', paths:[[[1125,338],[1125,345],[1135,345]]]},
+  {id:'dry-2', shape:'straight', paths:[[[1135,345],[1150,345]]]},
+  {id:'dry-3', shape:'tee', paths:[[[1150,345],[1172,345]],[[1150,345],[1150,382],[1132,382],[1132,392]]]},
+  {id:'dry-4', shape:'elbow', paths:[[[1172,345],[1172,375],[1189,375]]]},
+  {id:'dry-5', shape:'straight', paths:[[[1189,375],[1189,419]]]},
+];
+
+export function dryFlow(plan) {
+  const fault = DRY_PIECES.findIndex(({id,shape}) => plan[id] !== shape);
+  const count = fault < 0 ? DRY_PIECES.length : fault;
+  return {count, fault:DRY_PIECES[fault], home:count >= 3, plant:count >= 4, drain:count === 5};
+}
+
+export function metroCrewOrder(progress) {
+  const plan = progress.plans?.metro || {};
+  return (progress.metroCrewOrder || Object.keys(plan)).filter(id => Object.hasOwn(plan,id));
+}
+
+export function forestRoute(plan) {
+  const has = i => plan['forest-'+i] === 'native';
+  if (!has(2) || !has(4)) return null;
+  if (has(1) && has(6)) return 'brook';
+  if (has(7) && has(5)) return 'orchard';
+  if (has(1) && has(5)) return 'original';
+  return null;
+}
+
+function evaluateField(region, plan, choice, crewOrder) {
   const is = (index, value) => plan[region + '-' + index] === value;
   const contains = (index) => Boolean(plan[region + '-' + index]);
   if (region === 'forest') {
     const cartBlocked = is(6,'native');
-    const direct = is(1,'native') && is(2,'native') && is(4,'native') && cartBlocked;
-    const willow = is(7,'native') && is(2,'native') && is(4,'native') && is(5,'native');
-    const oldRoute = is(1,'native') && is(2,'native') && is(4,'native') && is(5,'native');
-    if (direct || willow || oldRoute) {
-      const keptPlan = choice === 'brook' ? direct : willow;
-      return {quality:keptPlan ? 1 : .82, deerCrossed:true, cartBlocked,
-        detail:'The deer crossed safely through the tunnel. '+(cartBlocked ? 'Trees block Ada’s cart lane. She must take a longer route.' : 'Ada can still use her cart lane.')+(keptPlan ? '' : ' You did not follow the plan you chose.')};
+    const route = forestRoute(plan);
+    if (route) {
+      const keptPlan = choice === route;
+      return {quality:keptPlan ? 1 : .82, deerCrossed:true, cartBlocked, route,
+        detail:'The deer crossed through the Deer Tunnel and reached the woods. '+(cartBlocked ? 'Trees block Ada’s Cart Lane after the tunnel. She has to take the long way.' : 'Ada can still use her cart lane.')+(keptPlan ? '' : ' The trees follow a different route from the plan you chose.')};
     }
     const nearTunnel = is(2,'native') || is(4,'native');
-    return {quality:nearTunnel ? .57 : .22,deerCrossed:false,cartBlocked,
-      detail:(nearTunnel ? 'The deer reached the tunnel but turned back at an open gap.' : 'The deer stopped before the tunnel. Add trees on both sides.')+(cartBlocked ? ' Ada’s cart lane is blocked.' : ' Ada can still use her cart lane.')};
+    const reachedTunnel = (is(1,'native') || is(7,'native')) && is(2,'native');
+    return {quality:nearTunnel ? .57 : .22,deerCrossed:false,cartBlocked,reachedTunnel,
+      detail:(reachedTunnel ? 'The deer reached the tunnel but turned back at an open gap.' : 'The deer stopped before the tunnel. Add trees on both sides.')+(cartBlocked ? ' Ada’s cart lane is blocked.' : ' Ada can still use her cart lane.')};
   }
   if (region === 'river') {
     const reed = is(1,'reeds') || is(1,'split');
     const spring = is(2,'landing');
     const spill = is(3,'spillway');
-    if (reed && spring && spill) {
-      const keptPromise = is(1, choice === 'spillway' ? 'split' : 'reeds');
-      return keptPromise
-        ? {quality:1,detail:'Muddy rain slowed in the reeds. Clean water reached the ferry, and extra rain flowed out the high channel.'}
-        : {quality:.82,detail:'The ferry got clean water, but the Muddy Water Gate used a route you had not agreed to.'};
-    }
-    if ([reed,spring,spill].filter(Boolean).length >= 2) return {quality:.59,detail:!spring ? 'The reeds slowed the rain, but the ferry lost its clean spring water.' : !reed ? 'Clean water reached the ferry. Most of the muddy rain went past the reeds.' : 'The reeds caught mud, but extra rain spilled over the bank.'};
-    return {quality:.22,detail:'Muddy rain took the wrong path. Check all three gates.'};
+    const split = is(1,'split');
+    const keptPlan = is(1,choice === 'spillway' ? 'split' : 'reeds');
+    const mud = split ? 'The steps drained sooner. Some mud went past the reeds toward the fish.' : reed
+      ? 'The reeds slowed the rain so mud could settle. The fish got cleaner water, but the steps took longer to dry.'
+      : is(1,'main') ? 'Mud went straight into the main river, past the reeds.' : 'The Muddy Water Gate was unset, so the rain did not reach the reeds.';
+    const clean = spring ? 'Clean spring water reached Jules’s Ferry Steps.' : is(2,'basin')
+      ? 'Clean spring water went into the reeds instead of reaching Jules’s Ferry Steps.'
+      : 'Clean spring water did not reach Jules’s Ferry Steps.';
+    const high = spill ? 'Extra water left through the High Channel.' : is(3,'bank')
+      ? 'Extra water spilled over the Low Bank.' : 'The High Channel was shut, so extra water backed up at the gate.';
+    const quality = reed && spring && spill ? keptPlan ? 1 : .82 : [reed,spring,spill].filter(Boolean).length >= 2 ? .59 : .22;
+    return {quality,split,reed,spring,spill,detail:[mud,clean,high,reed && !keptPlan ? 'The Muddy Water Gate used a different route from the plan you chose.' : ''].filter(Boolean).join(' ')};
   }
   if (region === 'dry') {
-    const matches = [is(1,'elbow'),is(2,'straight'),is(3,'tee'),is(4,'elbow'),is(5,'straight')];
-    const count = matches.filter(Boolean).length;
-    if (count === 5) return {quality:1,detail:choice === 'nursery' ? 'The plant tank filled first, then the homes got water. Extra rain reached the gravel.' : 'The home tank filled first, then the plant tank. Extra rain reached the gravel.'};
-    if (count >= 3) return {quality:.6,detail:!matches[4] ? 'Some rain reached the tanks. Extra water missed the gravel drain.' : 'One pipe did not fit. Some rain still reached a tank.'};
-    return {quality:.2,detail:'Rain leaked where pipes did not fit. The tanks got little water.'};
+    const {home,plant,drain,fault} = dryFlow(plan);
+    if (drain) return {quality:1,home,plant,drain,detail:choice === 'nursery'
+      ? 'The Plant Tank filled first, then the Home Tank. Extra water reached the Gravel Drain.'
+      : 'The Home Tank filled first, then the Plant Tank. Extra water reached the Gravel Drain.'};
+    const tanks = plant ? 'Both tanks got water.' : home ? 'The Home Tank got water. The Plant Tank stayed empty.' : 'Both tanks stayed empty.';
+    return {quality:home ? .6 : .2,home,plant,drain,detail:tanks+' Water spilled at '+WORK[fault.id].label+' because '+(plan[fault.id] ? 'the pipe did not fit.' : 'a pipe was missing.')};
   }
   if (region === 'coast') {
     const movedLanding = choice === 'dunes';
     const mud = (movedLanding ? [1,2,3,7] : [1,2,3]).filter(n => is(n,'mangrove')).length;
     const dune = [4,5,6].filter(n => is(n,'grass')).length;
     const blocked = !movedLanding && contains(7);
-    if (mud >= 2 && dune >= 2 && !blocked) return {quality:1,detail:movedLanding ? 'The ferry used the east route. The new plants held the old bank in place.' : 'Mangroves held the mud and beach grass held the sand. The ferry had a clear path.'};
-    if (mud + dune >= 2) return {quality:.58,detail:blocked ? 'Some plants held the shore. Plants in the boat lane got in the ferry’s way.' : 'Some plants held. Waves washed sand away where plants were missing.'};
-    return {quality:.21,detail:'Waves washed the shore away. Use mangroves in wet mud and beach grass in dry sand.'};
+    const heldShore = mud >= 2 && dune >= 2;
+    const quality = heldShore && !blocked ? 1 : mud + dune >= 2 ? .58 : .21;
+    const oldLane = is(7,'mangrove') ? ' A mangrove now grows in Old Boat Lane.' : ' Old Boat Lane is open for planting.';
+    const lane = movedLanding ? 'The ferry used the lane to East Dock.'+oldLane
+      : blocked ? 'Plants in Boat Lane blocked the ferry’s way to Main Dock.'
+        : 'The ferry had a clear route to Main Dock.';
+    const shore = heldShore ? 'Mangroves held the wet mud and beach grass held the dry sand.'
+      : 'Waves still washed away parts of the shore. It needs at least two mangroves in wet mud and two patches of beach grass in dry sand.';
+    return {quality,heldShore,blocked,movedLanding,detail:lane+' '+shore};
   }
   const shade = is(1,'trees') || is(5,'trees');
   const source = is(2,'roof') || is(3,'paving') || is(6,'paving');
   const sink = is(4,'garden') || is(6,'garden');
-  if (shade && source && sink) {
-    const firstJob = Object.values(plan)[0];
-    const keptPromise = choice === 'shade' ? firstJob === 'trees' : firstJob !== 'trees';
-    return keptPromise
-      ? {quality:1,detail:'Trees cooled the school walk. The other two jobs kept the shop steps dry.'}
-      : {quality:.86,detail:'The block cooled and the garden caught rain. The job you promised first had to wait.'};
-  }
-  if ([shade,source,sink].filter(Boolean).length >= 2) return {quality:.58,detail:!shade ? 'The shops stayed drier. The school walk still needs shade.' : 'Children found shade. Rain still reached some shops.'};
-  return {quality:.23,detail:'The new work helped in one spot. The heat and rain still reached other places.'};
+  const firstJob = plan[crewOrder[0]];
+  const firstKeepsRainBack = (crewOrder[0]==='metro-2' && firstJob==='roof') ||
+    (['metro-3','metro-6'].includes(crewOrder[0]) && firstJob==='paving') ||
+    (['metro-4','metro-6'].includes(crewOrder[0]) && firstJob==='garden');
+  const keptPromise = choice === 'shade' ? ['metro-1','metro-5'].includes(crewOrder[0]) && firstJob === 'trees' : firstKeepsRainBack;
+  const quality = shade && source && sink ? keptPromise ? 1 : .86 : [shade,source,sink].filter(Boolean).length >= 2 ? .58 : .23;
+  const first = 'The first crew worked at '+WORK[crewOrder[0]].label+'.';
+  const shadeResult = shade ? 'Children had shade on the School Walk.' : 'Children still walked home in the sun.';
+  const rain = source && sink ? 'Less rain ran downhill, and the rain garden kept Orin’s shop dry.'
+    : source ? 'Less rain ran downhill, but water still reached Orin’s shop.'
+      : sink ? 'The garden caught some rain, but water still reached Orin’s shop.' : 'Rain still ran downhill into Orin’s shop.';
+  return {quality,shade,shopDry:source && sink,keptPromise,detail:[first,shadeResult,rain,keptPromise ? '' : 'The job you promised first had to wait.'].filter(Boolean).join(' ')};
+
 }
 
 export function applyAction(progress, event) {
@@ -169,11 +211,14 @@ export function applyAction(progress, event) {
     if (!next.agreements[region] || next.results[region]) return fail('This work site is closed.');
     const work = typeof event.id === 'string' && event.id.startsWith(region + '-') && WORK[event.id];
     if (!work?.options.some(([value]) => value === event.value)) return fail('That tool cannot be used here.');
-    if (event.id === 'forest-6' && next.agreements.forest === 'orchard' && event.value !== 'none') return fail('The willow plan keeps Ada’s cart lane open.');
     const plan = next.plans[region] ||= {};
+    if (region === 'metro' && plan[event.id] !== event.value) {
+      next.metroCrewOrder = metroCrewOrder(next).filter(id => id !== event.id);
+      if (event.value !== 'none') next.metroCrewOrder.push(event.id);
+    }
     if (event.value === 'none') delete plan[event.id];
     else plan[event.id] = event.value;
-    if (projectLimits[region] && Object.keys(plan).length > projectLimits[region]) return fail('You have used all your supplies. Remove one item before placing another.');
+    if (projectLimits[region] && Object.keys(plan).length > projectLimits[region]) return fail('You have used all your supplies. Open a marked work spot to remove or replace something before adding more.');
   } else if (type === 'roof-plan') {
     if (!next.agreements.urban || next.results.urban) return fail('The roof work is already closed.');
     const {layers,depth,outlet} = event.plan || {};
@@ -186,7 +231,7 @@ export function applyAction(progress, event) {
     if (!project || !next.agreements[region] || next.results[region]) return fail('Choose a plan first. You can only run the test once.');
     const plan = next.plans[region] || {};
     if (region === 'urban' ? !plan.layers?.length : !Object.keys(plan).length) return fail('Do at least one job before running the test.');
-    const balance = region === 'urban' ? evaluateRoof(plan,next.agreements.urban) : evaluateField(region,plan,next.agreements[region]);
+    const balance = region === 'urban' ? evaluateRoof(plan,next.agreements.urban) : evaluateField(region,plan,next.agreements[region],metroCrewOrder(next));
     const effect = AGREEMENT_EFFECTS[region][next.agreements[region]];
     result = next.results[region] = resultFrom({
       ...balance,
