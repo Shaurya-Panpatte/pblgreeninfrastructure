@@ -935,9 +935,14 @@ function callTaxi(destination) {
   sound('taxi');updateTravel();phone.refresh();
   return {message:'Meet the cab at '+pickup.name+'. Drop-off is '+stop.name+'.'};
 }
+function exitTaxi(facing) {
+  const car=taxi.car;
+  const position=isWalkable(car.x,car.y) ? car : routePath(car,car)[0] || SPAWN;
+  Object.assign(player,{x:position.x,y:position.y,facing});
+}
 function cancelTaxi() {
   if (!taxi || ['arrived','cancelled'].includes(taxi.phase)) return;
-  if (taxi.phase==='riding') Object.assign(player,taxi.car);
+  if (taxi.phase==='riding') exitTaxi(taxi.car.facing);
   taxi={...taxi,phase:'cancelled',route:null};
   setWaypoint(null,false);
   toast('Taxi ride cancelled.');
@@ -967,7 +972,7 @@ function updateTaxi(dt) {
     player.x=taxi.car.x;player.y=taxi.car.y;
     if (!taxi.remaining.length) {
       taxi.phase='arrived';taxi.route=null;
-      player.facing='down';
+      exitTaxi('down');
       sound('taxi');setWaypoint(null,false);updateTravel();phone.refresh();
       toast('Arrived · '+taxi.stop.name);
     }

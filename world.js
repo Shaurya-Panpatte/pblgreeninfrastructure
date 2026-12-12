@@ -16,7 +16,7 @@ const districtCenters = [
   { id: 'river', name: 'Riverlands', x: 869, y: 475, color: '#7bc9bd', stop: { x: 866, y: 521 } },
   { id: 'dry', name: 'Drylands', x: 1105, y: 345, color: '#e7bb77', stop: { x: 1092, y: 399 } },
   { id: 'coast', name: 'Coastal Cove', x: 1155, y: 711, color: '#91d5d5', stop: { x: 1150, y: 637 } },
-  { id: 'metro', name: 'Eco Metropolis', x: 467, y: 735, color: '#d1b5d9', stop: { x: 456, y: 704 } },
+  { id: 'metro', name: 'Eco Metropolis', x: 467, y: 735, color: '#d1b5d9', stop: { x: 474, y: 704 } },
 ];
 
 export const REGIONS = districtCenters.map(region=>({
