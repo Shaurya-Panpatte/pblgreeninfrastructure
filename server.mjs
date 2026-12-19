@@ -1,11 +1,11 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
-import { createReadStream, mkdirSync } from 'node:fs';
+import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { DatabaseSync } from 'node:sqlite';
-import { dirname, extname, resolve, sep } from 'node:path';
+import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { openRankedStore } from './ranked-store.mjs';
 import { applyAction, computeEnding, createProgress, getStats, REGION_IDS } from './engine.js';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
@@ -35,51 +35,28 @@ const mediaTypes = {
   '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav',
 };
 
-mkdirSync(dirname(DATABASE), { recursive: true, mode: 0o700 });
-const db = new DatabaseSync(DATABASE);
-db.exec(`
-  PRAGMA foreign_keys = ON;
-  PRAGMA journal_mode = WAL;
-  PRAGMA busy_timeout = 5000;
-  CREATE TABLE IF NOT EXISTS accounts (
-    id INTEGER PRIMARY KEY, username TEXT NOT NULL, username_key TEXT NOT NULL UNIQUE,
-    salt BLOB NOT NULL, password_hash BLOB NOT NULL
-  ) STRICT;
-  CREATE TABLE IF NOT EXISTS sessions (
-    token_hash TEXT PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id),
-    expires_at INTEGER NOT NULL
-  ) STRICT;
-  CREATE TABLE IF NOT EXISTS runs (
-    id TEXT PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id), season TEXT NOT NULL,
-    progress TEXT NOT NULL, started_at INTEGER NOT NULL, completed_at INTEGER, abandoned_at INTEGER,
-    ending TEXT, elapsed INTEGER, restoration INTEGER, overall REAL
-  ) STRICT;
-  CREATE UNIQUE INDEX IF NOT EXISTS active_run_per_season ON runs(account_id, season)
-    WHERE completed_at IS NULL AND abandoned_at IS NULL;
-  CREATE INDEX IF NOT EXISTS completed_runs_by_season ON runs(season, account_id)
-    WHERE completed_at IS NOT NULL;
-`);
+const store = await openRankedStore({connectionString:process.env.DATABASE_URL, filename:DATABASE});
 
 const sql = {
-  register: db.prepare('INSERT INTO accounts (username, username_key, salt, password_hash) VALUES (?, ?, ?, ?)'),
-  account: db.prepare('SELECT * FROM accounts WHERE username_key = ?'),
-  session: db.prepare(`SELECT a.id, a.username FROM sessions s JOIN accounts a ON s.account_id = a.id
-    WHERE s.token_hash = ? AND s.expires_at > ?`),
-  addSession: db.prepare('INSERT INTO sessions VALUES (?, ?, ?)'),
-  endSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
-  pruneSessions: db.prepare('DELETE FROM sessions WHERE expires_at <= ?'),
-  activeRun: db.prepare(`SELECT * FROM runs WHERE account_id = ? AND season = ?
-    AND completed_at IS NULL AND abandoned_at IS NULL`),
-  lastRun: db.prepare(`SELECT * FROM runs WHERE account_id = ? AND season = ?
-    AND abandoned_at IS NULL ORDER BY started_at DESC, id DESC LIMIT 1`),
-  newRun: db.prepare('INSERT INTO runs (id, account_id, season, progress, started_at) VALUES (?, ?, ?, ?, ?)'),
-  abandonRun: db.prepare('UPDATE runs SET abandoned_at = ? WHERE id = ?'),
-  run: db.prepare('SELECT * FROM runs WHERE id = ? AND account_id = ? AND season = ?'),
-  editRun: db.prepare('UPDATE runs SET progress = ? WHERE id = ?'),
-  completeRun: db.prepare(`UPDATE runs SET progress = ?, completed_at = ?, ending = ?, elapsed = ?,
-    restoration = ?, overall = ? WHERE id = ?`),
+  register: 'INSERT INTO accounts (username, username_key, salt, password_hash) VALUES (?, ?, ?, ?) RETURNING id',
+  account: 'SELECT * FROM accounts WHERE username_key = ?',
+  session: `SELECT a.id, a.username FROM sessions s JOIN accounts a ON s.account_id = a.id
+    WHERE s.token_hash = ? AND s.expires_at > ?`,
+  addSession: 'INSERT INTO sessions VALUES (?, ?, ?)',
+  endSession: 'DELETE FROM sessions WHERE token_hash = ?',
+  pruneSessions: 'DELETE FROM sessions WHERE expires_at <= ?',
+  activeRun: `SELECT * FROM runs WHERE account_id = ? AND season = ?
+    AND completed_at IS NULL AND abandoned_at IS NULL`,
+  lastRun: `SELECT * FROM runs WHERE account_id = ? AND season = ?
+    AND abandoned_at IS NULL ORDER BY started_at DESC, id DESC LIMIT 1`,
+  newRun: 'INSERT INTO runs (id, account_id, season, progress, started_at) VALUES (?, ?, ?, ?, ?)',
+  abandonRun: 'UPDATE runs SET abandoned_at = ? WHERE id = ?',
+  run: 'SELECT * FROM runs WHERE id = ? AND account_id = ? AND season = ?',
+  editRun: 'UPDATE runs SET progress = ? WHERE id = ?',
+  completeRun: `UPDATE runs SET progress = ?, completed_at = ?, ending = ?, elapsed = ?,
+    restoration = ?, overall = ? WHERE id = ?`,
 };
-const boards = new Map(Object.entries(boardOrder).map(([name, order]) => [name, db.prepare(`
+const boards = new Map(Object.entries(boardOrder).map(([name, order]) => [name, `
   WITH ranked AS (
     SELECT r.*, ROW_NUMBER() OVER (PARTITION BY r.account_id ORDER BY ${order}) AS position
     FROM runs r WHERE r.season = ? AND r.completed_at IS NOT NULL
@@ -87,24 +64,12 @@ const boards = new Map(Object.entries(boardOrder).map(([name, order]) => [name, 
   SELECT a.username, r.restoration, r.elapsed AS time, r.overall, r.ending
   FROM ranked r JOIN accounts a ON r.account_id = a.id
   WHERE r.position = 1 ORDER BY ${order} LIMIT 50
-`)]));
+`]));
 
 class RequestError extends Error {
   constructor(status, message) {
     super(message);
     this.status = status;
-  }
-}
-
-function transaction(fn) {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const result = fn();
-    db.exec('COMMIT');
-    return result;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
   }
 }
 
@@ -173,24 +138,24 @@ function sessionCookie(request, token, maxAge) {
 
 function currentAccount(request) {
   const token = sessionToken(request);
-  return token ? sql.session.get(fingerprint(token), Date.now()) : null;
+  return token ? store.get(sql.session, fingerprint(token), Date.now()) : null;
 }
 
-function requireAccount(request) {
-  const account = currentAccount(request);
+async function requireAccount(request) {
+  const account = await currentAccount(request);
   if (!account) throw new RequestError(401, 'Sign in to continue your ranked expedition.');
   return account;
 }
 
-function beginSession(request, response, account, status) {
+async function beginSession(request, response, account, status) {
   const token = randomBytes(32).toString('hex');
   const priorToken = sessionToken(request);
-  transaction(() => {
-    sql.pruneSessions.run(Date.now());
-    if (priorToken) sql.endSession.run(fingerprint(priorToken));
-    sql.addSession.run(fingerprint(token), account.id, Date.now() + SESSION_MS);
+  await store.transaction(async tx => {
+    await tx.run(sql.pruneSessions, Date.now());
+    if (priorToken) await tx.run(sql.endSession, fingerprint(priorToken));
+    await tx.run(sql.addSession, fingerprint(token), account.id, Date.now() + SESSION_MS);
   });
-  json(response, status, describeAccount(account), {
+  json(response, status, await describeAccount(account), {
     'Set-Cookie': sessionCookie(request, token, SESSION_MS / 1000),
   });
 }
@@ -225,8 +190,8 @@ function describeRun(run) {
   return {
     id: run.id,
     progress: JSON.parse(run.progress),
-    startedAt: run.started_at,
-    completedAt: run.completed_at,
+    startedAt: Number(run.started_at),
+    completedAt: run.completed_at === null ? null : Number(run.completed_at),
     ending: run.ending,
     ...(run.completed_at && {
       submission: { restoration: run.restoration, time: run.elapsed, overall: run.overall, ending: run.ending },
@@ -234,10 +199,10 @@ function describeRun(run) {
   };
 }
 
-function describeAccount(account, run) {
+async function describeAccount(account, run) {
   return {
     username: account?.username || null,
-    run: account ? describeRun(run || sql.activeRun.get(account.id, SEASON) || sql.lastRun.get(account.id, SEASON)) : null,
+    run: account ? describeRun(run || await store.get(sql.activeRun, account.id, SEASON) || await store.get(sql.lastRun, account.id, SEASON)) : null,
     season: SEASON,
   };
 }
@@ -271,12 +236,12 @@ async function serveApi(request, response, path) {
   const method = request.method;
   const actionRoute = /^\/api\/ranked\/runs\/([a-f0-9-]{36})\/action$/.exec(path);
   if (method === 'GET' && path === '/api/ranked/session') {
-    return json(response, 200, describeAccount(currentAccount(request)));
+    return json(response, 200, await describeAccount(await currentAccount(request)));
   }
   if (method === 'GET' && path === '/api/ranked/boards') {
     const board = new URL(request.url, 'http://localhost').searchParams.get('board') || 'overall';
     if (!boards.has(board)) throw new RequestError(404, 'That leaderboard does not exist.');
-    return json(response, 200, { board, season: SEASON, rows: boards.get(board).all(SEASON) });
+    return json(response, 200, { board, season: SEASON, rows: await store.all(boards.get(board), SEASON) });
   }
   if (method !== 'POST') throw new RequestError(404, 'That ranked endpoint does not exist.');
   requireSameOrigin(request);
@@ -288,14 +253,14 @@ async function serveApi(request, response, path) {
       const salt = randomBytes(16);
       const passwordHash = await hashPassword(password, salt, 64);
       try {
-        const next = sql.register.run(username, usernameKey, salt, passwordHash);
-        return beginSession(request, response, { id: Number(next.lastInsertRowid), username }, 201);
+        const {id} = await store.get(sql.register, username, usernameKey, salt, passwordHash);
+        return beginSession(request, response, { id, username }, 201);
       } catch (error) {
-        if (error.errcode === 2067) throw new RequestError(409, 'That username is already taken.');
+        if (error.errcode === 2067 || error.code === '23505') throw new RequestError(409, 'That username is already taken.');
         throw error;
       }
     }
-    const account = sql.account.get(usernameKey);
+    const account = await store.get(sql.account, usernameKey);
     const candidate = await hashPassword(password, account?.salt || dummySalt, 64);
     const matches = timingSafeEqual(candidate, account?.password_hash || dummyPasswordHash);
     if (!account || !matches) throw new RequestError(401, 'The username or password did not match.');
@@ -303,29 +268,31 @@ async function serveApi(request, response, path) {
   }
   if (path === '/api/ranked/logout') {
     const token = sessionToken(request);
-    if (token) sql.endSession.run(fingerprint(token));
-    return json(response, 200, describeAccount(null), { 'Set-Cookie': sessionCookie(request, '', 0) });
+    if (token) await store.run(sql.endSession, fingerprint(token));
+    return json(response, 200, await describeAccount(null), { 'Set-Cookie': sessionCookie(request, '', 0) });
   }
   if (path === '/api/ranked/runs') {
     const body = await readBody(request);
-    const account = requireAccount(request);
-    const run = transaction(() => {
-      const active = sql.activeRun.get(account.id, SEASON);
+    const account = await requireAccount(request);
+    const run = await store.transaction(async tx => {
+      await tx.lockAccount(account.id);
+      const active = await tx.get(sql.activeRun, account.id, SEASON);
       if (active && body.fresh !== true) return active;
       const now = Date.now();
-      if (active) sql.abandonRun.run(now, active.id);
+      if (active) await tx.run(sql.abandonRun, now, active.id);
       const id = randomUUID();
-      sql.newRun.run(id, account.id, SEASON, JSON.stringify(createProgress()), now);
-      return sql.run.get(id, account.id, SEASON);
+      await tx.run(sql.newRun, id, account.id, SEASON, JSON.stringify(createProgress()), now);
+      return tx.get(sql.run, id, account.id, SEASON);
     });
-    return json(response, 200, describeAccount(account, run));
+    return json(response, 200, await describeAccount(account, run));
   }
   if (actionRoute) {
     const event = await readBody(request);
-    const account = requireAccount(request);
+    const account = await requireAccount(request);
     requireActionShape(event);
-    const responseData = transaction(() => {
-      const run = sql.run.get(actionRoute[1], account.id, SEASON);
+    const responseData = await store.transaction(async tx => {
+      await tx.lockAccount(account.id);
+      const run = await tx.get(sql.run, actionRoute[1], account.id, SEASON);
       if (!run) throw new RequestError(404, 'This ranked expedition could not be found.');
       if (run.completed_at || run.abandoned_at) throw new RequestError(409, 'This expedition is already closed.');
       const action = applyAction(JSON.parse(run.progress), event);
@@ -335,13 +302,13 @@ async function serveApi(request, response, path) {
       if (event.type === 'finish') {
         const now = Date.now();
         submission = scoreFinishedRun(action.progress, run, now);
-        sql.completeRun.run(encodedProgress, now, submission.ending, submission.time,
+        await tx.run(sql.completeRun, encodedProgress, now, submission.ending, submission.time,
           submission.restoration, submission.overall, run.id);
       } else {
-        sql.editRun.run(encodedProgress, run.id);
+        await tx.run(sql.editRun, encodedProgress, run.id);
       }
-      const updatedRun = sql.run.get(run.id, account.id, SEASON);
-      return { ...describeAccount(account, updatedRun), progress: action.progress, result: action.result, submission };
+      const updatedRun = await tx.get(sql.run, run.id, account.id, SEASON);
+      return { ...await describeAccount(account, updatedRun), progress: action.progress, result: action.result, submission };
     });
     return json(response, 200, responseData);
   }

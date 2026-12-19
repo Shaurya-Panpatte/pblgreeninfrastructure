@@ -29,7 +29,9 @@ A promise and a real test are saved for the rest of the expedition. The test sco
 
 Connect the repository in Render and deploy the Blueprint. Open the service's HTTPS URL after the deploy finishes. The free web service can take a moment to wake after inactivity.
 
-Guest saves live in each player's browser. On the free service, Render can clear the SQLite database when the service restarts, sleeps, or redeploys. For durable ranked accounts and leaderboards, use a paid Render web service with a persistent disk mounted at `/var/data` and set `ECO_DB=/var/data/ranked.sqlite`.
+Guest saves live in each player’s browser. Ranked accounts and scores use the PostgreSQL database in `DATABASE_URL` when that variable is set. For the free Render service, create a free Neon project, copy its pooled connection string, and save it as `DATABASE_URL` in the service’s **Environment** settings. Set the **Build Command** to `npm ci --omit=dev && node --check server.mjs` for manually configured services.
+
+A new PostgreSQL database starts with empty ranked boards. Local play uses SQLite by default. A paid Render service can also keep SQLite on a persistent disk mounted at `/var/data` with `ECO_DB=/var/data/ranked.sqlite`.
 
 ## Host ranked play
 
